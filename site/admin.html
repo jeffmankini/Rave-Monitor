@@ -329,6 +329,7 @@ footer { border-top: 1px solid var(--line); padding: 16px 20px 26px; text-align:
       tile('Active', fmt(T.active), 'signed in ' + inP),
       tile('Get alert emails', fmt(T.emails_on), pct(T.emails_on, T.users) + ' of accounts'),
       tile('Scene alerts on', fmt(T.scene_on), pct(T.scene_on, T.users) + ' of accounts'),
+      tile('Get the newsletter', fmt(T.newsletter_on || 0), pct(T.newsletter_on || 0, T.users) + ' of accounts'),
       tile('Calendar feeds', fmt(T.calendars)),
       tile('Follows', fmt(follows), '+' + fmt(followsNew) + ' ' + inP),
       tile('Saved shows', fmt((s.saves.totals || {}).n), fmt((s.saves.totals || {}).people) + ' people'),

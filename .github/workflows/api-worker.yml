@@ -9,7 +9,7 @@ name: Deploy the API Worker
 #   CLOUDFLARE_ACCOUNT_ID  from the Cloudflare dashboard
 #   CONTACT_TO             the verified Email Routing destination address messages go to
 #   TURNSTILE_SECRET       the Turnstile widget's secret key
-#   POSTMARK_TOKEN         for accounts: the Postmark server's API token (sign-in links and alerts)
+#   POSTMARK_TOKEN         for accounts: the Postmark server's API token (sign-in links, alerts and the newsletter)
 #   STRIPE_SECRET_KEY      for donations (once or monthly): a Stripe restricted key (rk_live_…) with Write
 #                          on Checkout Sessions, Products, Prices, Customer portal, Webhook Endpoints and
 #                          Payment Method Domains, and Read on Subscriptions. The deploy makes the donation product and turns on the
@@ -24,7 +24,7 @@ name: Deploy the API Worker
 on:
   push:
     branches: [main]
-    paths: ['worker/api/**', 'test/api-*.test.js', '.github/workflows/api-worker.yml']
+    paths: ['worker/api/**', 'test/api-*.test.js', 'pipeline/postmark-setup.js', '.github/workflows/api-worker.yml']
   workflow_dispatch:
 
 permissions:
@@ -43,7 +43,7 @@ jobs:
         with:
           node-version: 22
       - name: Test the Worker
-        run: node --test test/api-contact.test.js test/api-accounts.test.js test/api-donate.test.js test/api-insights.test.js test/keys.test.js
+        run: node --test test/api-contact.test.js test/api-accounts.test.js test/api-newsletter.test.js test/api-donate.test.js test/api-insights.test.js test/keys.test.js
       - name: Check the secrets are set
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -166,6 +166,13 @@ jobs:
             -d '{"From":"Rave Monitor <hello@ravemonitor.com>","To":"test@blackhole.postmarkapp.com","Subject":"Rave Monitor setup check","TextBody":"A setup check from the API Worker deploy.","MessageStream":"outbound","Tag":"setup-check"}')
           if [ "$(echo "$sent" | jq -r .ErrorCode)" = "0" ]; then echo "Postmark accepts mail from hello@ravemonitor.com."
           else echo "::error::Postmark won't send from hello@ravemonitor.com yet: $(echo "$sent" | jq -r '.Message // "no answer"'). Check that ravemonitor.com is verified (DKIM and Return-Path) under Sender Signatures."; fi
+      - name: Set up Postmark (the newsletter stream and webhooks)
+        # The newsletter's broadcast stream, and a Subscription Change webhook on it and on the default
+        # stream, pointing at this Worker's /v1/postmark (pipeline/postmark-setup.js). Postmark checks the
+        # webhook's address when it's added, so this runs after the deploy.
+        env:
+          POSTMARK_TOKEN: ${{ secrets.POSTMARK_TOKEN }}
+        run: node pipeline/postmark-setup.js
       - name: Set up Stripe (donations)
         continue-on-error: true
         working-directory: worker/api

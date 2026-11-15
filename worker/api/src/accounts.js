@@ -2,8 +2,9 @@
 //
 // People sign in with a link emailed through Postmark (no passwords), then a session cookie keeps
 // them signed in. They follow artists, venues, promoters and labels, save shows, pick their cities,
-// genres and how often to get email, and read their alerts. The alerts are written by the alerts
-// step after each refresh (pipeline/notify.js); this Worker only reads them and marks them read.
+// genres, how often to get email and whether to get the newsletter, and read their alerts. The alerts
+// are written by the alerts step after each refresh (pipeline/notify.js); this Worker only reads them
+// and marks them read. Postmark's webhook (/v1/postmark) is in subscriptions.js.
 //
 // Only hashes of sign-in links and session cookies are stored. Logs carry error codes, never
 // addresses. Writes must come from the site's own pages (ALLOWED_ORIGINS). Donations (donate.js) go
@@ -17,6 +18,7 @@ import { followKey } from './keys.js';
 import { donateOn, publishableKey, donate, donation, manage } from './donate.js';
 import { calendarFeed } from './calendar.js';
 import { logSearch, adminStats, adminExport } from './insights.js';
+import { newsletterOpen, resubscribe, postmarkHook, HOOK_PATH } from './subscriptions.js';
 
 const DAY = 864e5;
 const LINK_TTL = 15 * 60e3;
@@ -84,7 +86,7 @@ export function publicUser(u) {
   return {
     email: u.email, since: u.created_at, cities: parse(u.cities, []), genres: parse(u.genres, []), tz: u.tz,
     freq: u.email_freq, alerts: { follows: a.follows !== false, saved: a.saved !== false, picks: a.picks !== false }, mine: !!u.mine,
-    scene: !!u.scene, theme: THEME_RE.test(u.theme || '') ? u.theme : null,
+    scene: !!u.scene, newsletter: !!u.newsletter, theme: THEME_RE.test(u.theme || '') ? u.theme : null,
     customTheme: theme && COLOR_RE.test(theme.bg || '') && COLOR_RE.test(theme.accent || '') ? { bg: theme.bg, accent: theme.accent } : null
   };
 }
@@ -97,7 +99,7 @@ async function mePayload(env, user, ctx) {
     env.DB.prepare('SELECT COUNT(*) AS n FROM notifications WHERE user_id = ? AND read_at IS NULL').bind(user.id)
   ]);
   return {
-    user: publicUser(user), calendar: ctx ? calUrl(ctx, user) : null,
+    user: publicUser(user), calendar: ctx ? calUrl(ctx, user) : null, newsletterSignup: newsletterOpen(env),
     follows: f.results.map(r => ({ kind: r.kind, key: r.key, label: r.label, city: r.city || null, at: r.created_at })),
     saves: s.results.map(r => ({ id: r.event_id, title: r.title, start: r.start, city: r.city, venue: r.venue, url: r.url, at: r.created_at })),
     unread: (n.results[0] || {}).n || 0
@@ -144,9 +146,11 @@ async function authStart(request, env, ctx) {
   const recent = await env.DB.prepare('SELECT COUNT(*) AS n FROM login_links WHERE email = ? AND created_at > ?').bind(email, now - 3600e3).first();
   if (recent && recent.n >= 5) return ctx.out({ ok: false, error: 'too_many_links' }, 429);
   const secret = randomToken(32);
+  // "Send me the newsletter", ticked on the sign-in form: it turns on when the link is used.
+  const news = data.newsletter === true && newsletterOpen(env) ? 1 : 0;
   await env.DB.batch([
     env.DB.prepare('DELETE FROM login_links WHERE expires_at < ?').bind(now - DAY),
-    env.DB.prepare('INSERT INTO login_links (hash, email, created_at, expires_at) VALUES (?, ?, ?, ?)').bind(await sha256(secret), email, now, now + LINK_TTL)
+    env.DB.prepare('INSERT INTO login_links (hash, email, created_at, expires_at, newsletter) VALUES (?, ?, ?, ?, ?)').bind(await sha256(secret), email, now, now + LINK_TTL, news)
   ]);
   const link = siteUrl(env) + '/?signin=' + secret;
   if (devMode(env)) return ctx.out({ ok: true, devLink: link }, 200);
@@ -167,13 +171,17 @@ async function authVerify(request, env, ctx) {
   const secret = String((data && data.token) || '');
   if (!SECRET_RE.test(secret)) return ctx.out({ ok: false, error: 'link_invalid' }, 400);
   const hash = await sha256(secret), now = Date.now();
-  const link = await env.DB.prepare('SELECT email, expires_at, used_at FROM login_links WHERE hash = ?').bind(hash).first();
+  const link = await env.DB.prepare('SELECT email, expires_at, used_at, newsletter FROM login_links WHERE hash = ?').bind(hash).first();
   if (!link || link.used_at || link.expires_at < now) return ctx.out({ ok: false, error: 'link_expired' }, 400);
   // Use the link up first, so it can't sign in twice.
   const used = await env.DB.prepare('UPDATE login_links SET used_at = ? WHERE hash = ? AND used_at IS NULL').bind(now, hash).run();
   if (!used.meta || !used.meta.changes) return ctx.out({ ok: false, error: 'link_expired' }, 400);
   await env.DB.prepare('INSERT OR IGNORE INTO users (id, email, created_at, seen_at, tz, unsub) VALUES (?, ?, ?, ?, ?, ?)')
     .bind(randomToken(12), link.email, now, now, validTz(data.tz) || 'UTC', randomToken(24)).run();
+  if (link.newsletter && newsletterOpen(env)) {
+    const on = await env.DB.prepare('UPDATE users SET newsletter = 1, newsletter_at = ? WHERE email = ? AND newsletter = 0').bind(now, link.email).run();
+    if (on.meta && on.meta.changes) await resubscribe(env, link.email, ctx.fetch);
+  }
   const user = await env.DB.prepare('SELECT * FROM users WHERE email = ?').bind(link.email).first();
   const sid = randomToken(32);
   await env.DB.batch([
@@ -216,7 +224,16 @@ async function patchMe(request, env, ctx, me) {
     sets.push('alerts = ?'); vals.push(JSON.stringify({ follows: a.follows !== false, saved: a.saved !== false, picks: a.picks !== false }));
   }
   if ('mine' in d) { sets.push('mine = ?'); vals.push(d.mine ? 1 : 0); }
+  // The newsletter: only ever on because they turned it on, and newsletter_at records when.
+  let resub = false;
+  if ('newsletter' in d) {
+    const on = d.newsletter === true;
+    if (on && !me.user.newsletter && !newsletterOpen(env)) return ctx.out({ ok: false, error: 'newsletter_closed' }, 400);
+    if (on !== !!me.user.newsletter) { sets.push('newsletter = ?', 'newsletter_at = ?'); vals.push(on ? 1 : 0, on ? Date.now() : null); resub = on; }
+  }
   if (sets.length) await env.DB.prepare('UPDATE users SET ' + sets.join(', ') + ' WHERE id = ?').bind(...vals, me.user.id).run();
+  // Back on after unsubscribing from an issue: Postmark has to forget that unsubscribe too.
+  if (resub) await resubscribe(env, me.user.email, ctx.fetch);
   const user = await env.DB.prepare('SELECT * FROM users WHERE id = ?').bind(me.user.id).first();
   return ctx.out({ ok: true, user: publicUser(user) }, 200);
 }
@@ -230,6 +247,7 @@ async function deleteMe(request, env, ctx, me) {
     env.DB.prepare('DELETE FROM follows WHERE user_id = ?').bind(id),
     env.DB.prepare('DELETE FROM saves WHERE user_id = ?').bind(id),
     env.DB.prepare('DELETE FROM sessions WHERE user_id = ?').bind(id),
+    env.DB.prepare('DELETE FROM newsletter_sends WHERE user_id = ?').bind(id),
     env.DB.prepare('DELETE FROM login_links WHERE email = ?').bind(me.user.email),
     env.DB.prepare('DELETE FROM users WHERE id = ?').bind(id)
   ]);
@@ -244,7 +262,8 @@ async function exportMe(env, ctx, me) {
     env.DB.prepare('SELECT kind, ref, title, body, data, created_at, read_at, emailed_at FROM notifications WHERE user_id = ? ORDER BY id').bind(id)
   ]);
   const body = {
-    exportedAt: new Date().toISOString(), account: { ...publicUser(me.user), createdAt: new Date(me.user.created_at).toISOString() },
+    exportedAt: new Date().toISOString(),
+    account: { ...publicUser(me.user), createdAt: new Date(me.user.created_at).toISOString(), newsletterSince: me.user.newsletter_at ? new Date(me.user.newsletter_at).toISOString() : null },
     follows: f.results, saves: s.results, alerts: n.results.map(r => ({ ...r, data: parse(r.data, {}) }))
   };
   return new Response(JSON.stringify(body, null, 2), { status: 200, headers: { ...ctx.cors, 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'Content-Disposition': 'attachment; filename="rave-monitor-account.json"' } });
@@ -345,15 +364,16 @@ async function unsubscribe(request, env, url) {
   const settings = siteUrl(env) + '/?account=settings';
   const bad = () => page('Link not valid', `<h1>This link isn't valid</h1><p>It may be from an account that was deleted. You can change your emails in your <a href="${settings}">account settings</a>.</p>`, 400);
   if (!/^[A-Za-z0-9_-]{8,40}$/.test(u) || !SECRET_RE.test(t)) return bad();
-  const user = await env.DB.prepare('SELECT id, email_freq FROM users WHERE id = ? AND unsub = ?').bind(u, t).first();
+  const user = await env.DB.prepare('SELECT id, email_freq, newsletter FROM users WHERE id = ? AND unsub = ?').bind(u, t).first();
   if (!user) return bad();
+  // "Unsubscribe from all emails" means all of them: alerts, digests and the newsletter.
   if (request.method === 'POST') {
-    await env.DB.prepare("UPDATE users SET email_freq = 'off' WHERE id = ?").bind(user.id).run();
+    await env.DB.prepare("UPDATE users SET email_freq = 'off', newsletter = 0, newsletter_at = NULL WHERE id = ?").bind(user.id).run();
     return page('Unsubscribed', `<h1>You're unsubscribed</h1><p>Rave Monitor won't email you any more. Your follows, saved shows and alerts on the site stay as they are.</p><p>To get emails again, turn them on in your <a href="${settings}">account settings</a>.</p>`);
   }
-  if (user.email_freq === 'off') return page('Unsubscribed', `<h1>You're already unsubscribed</h1><p>Rave Monitor doesn't email you. To get emails again, turn them on in your <a href="${settings}">account settings</a>.</p>`);
+  if (user.email_freq === 'off' && !user.newsletter) return page('Unsubscribed', `<h1>You're already unsubscribed</h1><p>Rave Monitor doesn't email you. To get emails again, turn them on in your <a href="${settings}">account settings</a>.</p>`);
   // A button rather than unsubscribing on the visit: mail scanners open links on their own.
-  return page('Unsubscribe', `<h1>Stop Rave Monitor emails?</h1><p>You won't get alerts or digests by email. Alerts still show on the site when you're signed in.</p><form method="post"><button type="submit">Unsubscribe</button></form><p style="margin-top:16px">Or choose what we send in your <a href="${settings}">account settings</a>.</p>`);
+  return page('Unsubscribe', `<h1>Stop Rave Monitor emails?</h1><p>You won't get alerts${user.newsletter ? ', digests or the newsletter' : ' or digests'} by email. Alerts still show on the site when you're signed in.</p><form method="post"><button type="submit">Unsubscribe</button></form><p style="margin-top:16px">Or choose what we send in your <a href="${settings}">account settings</a>.</p>`);
 }
 
 /* ---------- routing ---------- */
@@ -361,6 +381,8 @@ async function unsubscribe(request, env, url) {
 export async function handleAccounts(request, env, deps = {}) {
   const url = new URL(request.url);
   const path = url.pathname.replace(/\/+$/, '');
+  // Postmark's webhook: no browser, so no CORS, Origin or rate limit; it signs in instead (subscriptions.js).
+  if (path === HOOK_PATH) return postmarkHook(request, env);
   const origin = request.headers.get('Origin') || '';
   const allowed = list(env.ALLOWED_ORIGINS);
   const originOk = allowed.includes(origin);
@@ -400,13 +422,13 @@ export async function handleAccounts(request, env, deps = {}) {
   if (route === 'POST /v1/log/search') return logSearch(env, ctx, await readJson(request));
   if (route === 'POST /v1/auth/start') return authStart(request, env, ctx);
   if (route === 'POST /v1/auth/verify') return authVerify(request, env, ctx);
-  if (route === 'GET /v1/health') return ctx.out({ ok: true, signIn: !!(env.POSTMARK_TOKEN || devMode(env)), donate: donateOn(env), donateInPopup: !!publishableKey(env) }, 200);
+  if (route === 'GET /v1/health') return ctx.out({ ok: true, signIn: !!(env.POSTMARK_TOKEN || devMode(env)), donate: donateOn(env), donateInPopup: !!publishableKey(env), newsletter: newsletterOpen(env) }, 200);
 
   const known = ['POST /v1/auth/signout', 'GET /v1/me', 'PATCH /v1/me', 'DELETE /v1/me', 'GET /v1/me/export', 'POST /v1/me/calendar', 'POST /v1/follows', 'POST /v1/saves', 'GET /v1/notifications', 'POST /v1/notifications/read', 'GET /v1/admin/stats', 'GET /v1/admin/export'];
   if (!known.includes(route)) return ctx.out({ ok: false, error: 'not_found' }, 404);
   const me = await session(request, env);
   // Every page asks on load; signed out isn't an error there (and keeps browsers' consoles quiet).
-  if (!me && route === 'GET /v1/me') return ctx.out({ ok: true, user: null }, 200);
+  if (!me && route === 'GET /v1/me') return ctx.out({ ok: true, user: null, newsletterSignup: newsletterOpen(env) }, 200);
   if (!me) return ctx.out({ ok: false, error: 'signed_out' }, 401, route === 'POST /v1/auth/signout' ? { 'Set-Cookie': setCookie('', 0) } : undefined);
   const renew = me.renew ? { 'Set-Cookie': me.renew } : undefined;
   switch (route) {

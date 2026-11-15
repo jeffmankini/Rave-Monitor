@@ -1,0 +1,53 @@
+name: Send the newsletter
+
+# Sends an issue from newsletter/ through Postmark's "newsletter" broadcast stream (pipeline/newsletter.js).
+# Run it by hand from the Actions tab: first with "test" (just the admins in ADMIN_EMAILS), then, once
+# that email looks right, with "everyone" (everyone who turned the newsletter on). Only the exact version
+# you tested goes to everyone, each issue goes to everyone once, and a send that stops part-way picks up
+# where it left off when run again.
+#
+# GitHub Actions secrets it uses:
+#   CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID   the accounts database (D1), as for the alerts
+#   POSTMARK_TOKEN                                the Postmark server's API token
+#   ADMIN_EMAILS                                  who gets test sends (the admins)
+#   NEWSLETTER_ADDRESS                            the postal address in every issue's footer; needed to
+#                                                 send to everyone (a P.O. box or mailbox service works)
+on:
+  workflow_dispatch:
+    inputs:
+      issue:
+        description: 'The issue file in newsletter/, like 2026-12-04.md'
+        required: true
+        type: string
+      to:
+        description: 'Who gets it: test (the admins) or everyone'
+        required: true
+        type: choice
+        options: [test, everyone]
+        default: test
+
+permissions:
+  contents: read
+
+concurrency:
+  group: newsletter
+  cancel-in-progress: false
+
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Send
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          POSTMARK_TOKEN: ${{ secrets.POSTMARK_TOKEN }}
+          ADMIN_EMAILS: ${{ secrets.ADMIN_EMAILS }}
+          NEWSLETTER_ADDRESS: ${{ secrets.NEWSLETTER_ADDRESS }}
+          ISSUE: ${{ inputs.issue }}
+          TO: ${{ inputs.to }}
+        run: node pipeline/newsletter.js send "newsletter/${ISSUE#newsletter/}" --to "$TO"

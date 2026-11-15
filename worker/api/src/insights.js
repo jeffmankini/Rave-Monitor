@@ -62,7 +62,7 @@ export async function adminStats(url, env, ctx, me) {
   const [totals, freq, signups, followKinds, followTop, followDays, savesTop, savesTotals, cities, genres, cityArtists,
     searchTotals, searchDays, searchTop, searchMisses, searchPicks, searchKinds, alertDays, alertKinds] = await env.DB.batch([
     q(`SELECT COUNT(*) AS users, COALESCE(SUM(created_at > ?), 0) AS new_users, COALESCE(SUM(seen_at > ?), 0) AS active, COALESCE(SUM(email_freq != 'off'), 0) AS emails_on,
-       COALESCE(SUM(scene = 1), 0) AS scene_on, COALESCE(SUM(cal_token IS NOT NULL), 0) AS calendars FROM users`, since, since),
+       COALESCE(SUM(scene = 1), 0) AS scene_on, COALESCE(SUM(newsletter = 1), 0) AS newsletter_on, COALESCE(SUM(cal_token IS NOT NULL), 0) AS calendars FROM users`, since, since),
     q(`SELECT email_freq AS k, COUNT(*) AS n FROM users GROUP BY email_freq ORDER BY n DESC`),
     q(`SELECT date(created_at / 1000, 'unixepoch') AS day, COUNT(*) AS n FROM users WHERE created_at > ? GROUP BY day ORDER BY day`, since),
     q(`SELECT kind, COUNT(*) AS n, COUNT(DISTINCT user_id) AS people, COALESCE(SUM(created_at > ?), 0) AS recent FROM follows GROUP BY kind`, since),

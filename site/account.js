@@ -41,6 +41,8 @@
   }
 
   function setMe(p) {
+    // Whether the newsletter takes sign-ups (the Worker's NEWSLETTER switch).
+    if (p && 'newsletterSignup' in p) A.newsletterSignup = !!p.newsletterSignup;
     if (!p || !p.user) { A.me = null; A.follows = new Map(); A.saves = new Map(); A.unread = 0; A.items = null; A.calendar = null; }
     else {
       A.me = p.user;
@@ -206,10 +208,12 @@
       '<p>' + esc(A.reason || 'Follow artists, venues and promoters, save shows, and get alerts on the site and by email when there\'s something new.') + '</p>' +
       '<form id="acct-signin" class="acct-form" novalidate><label for="acct-email">Email</label>' +
       '<input id="acct-email" name="email" type="email" autocomplete="email" inputmode="email" required placeholder="you@example.com" value="' + esc(A.sentTo) + '">' +
+      (A.newsletterSignup ? '<label class="acct-chk"><input type="checkbox" name="newsletter"><span>Send me the Rave Monitor newsletter<small>Now and then, by email. Unsubscribe from any issue.</small></span></label>' : '') +
       (CFG.turnstile ? '<div id="acct-ts" class="acct-ts"></div>' : '') +
       '<button class="btn primary" type="submit">Email me a sign-in link</button>' +
       '<p class="acct-err" id="acct-err" role="alert" hidden></p></form>' +
-      '<p class="fine">No password: each time, we email you a link that signs you in. We use your email only for sign-in links and the alerts you choose. You can delete your account at any time.</p>';
+      '<p class="fine">No password: each time, we email you a link that signs you in. We use your email only for sign-in links' +
+      (A.newsletterSignup ? ', the alerts you choose and, if you tick the box, the newsletter' : ' and the alerts you choose') + '. You can delete your account at any time.</p>';
   }
   function sentView() {
     return '<h2 id="acct-title">Check your email</h2>' +
@@ -242,7 +246,7 @@
     if (CFG.turnstile && !A.ts) { err.textContent = ERR.challenge; err.hidden = false; return; }
     btn.disabled = true; btn.textContent = 'Sending…';
     try {
-      const r = await api('POST', '/auth/start', { email, turnstile: A.ts || '' });
+      const r = await api('POST', '/auth/start', { email, turnstile: A.ts || '', newsletter: !!(form.newsletter && form.newsletter.checked) });
       A.sentTo = email; A.devLink = r.devLink || ''; A.view = 'sent';
       track('sign_in_start', {});
       render();
@@ -404,7 +408,9 @@
     const cities = a ? a.cities().slice().sort((x, y) => x.name.localeCompare(y.name)) : [];
     const cname = id => (cities.find(c => c.id === id) || { name: id }).name;
     const genres = a ? a.genres() : [];
-    const freq = [['instant', 'Instant alerts'], ['daily', 'Daily digest, mornings'], ['weekly', 'Weekly digest, Thursday mornings'], ['off', 'No emails']];
+    // The newsletter's switch shows while it takes sign-ups, and always for anyone who has it on.
+    const news = A.newsletterSignup || me.newsletter;
+    const freq = [['instant', 'Instant alerts'], ['daily', 'Daily digest, mornings'], ['weekly', 'Weekly digest, Thursday mornings'], ['off', news ? 'No alert emails' : 'No emails']];
     const chk = (name, on, label, hint) => '<label class="acct-chk"><input type="checkbox" data-acct-pref="' + name + '"' + (on ? ' checked' : '') + '><span>' + label + (hint ? '<small>' + hint + '</small>' : '') + '</span></label>';
     return '<form class="acct-form acct-settings" id="acct-settings" onsubmit="return false">' +
       '<h3>Your cities</h3><p class="fine">For your weekly picks, and to keep new-show alerts close to home.</p>' +
@@ -424,6 +430,7 @@
       '<div class="acct-radios" role="radiogroup" aria-label="How often to email you">' + freq.map(f =>
         '<label class="acct-chk"><input type="radio" name="acct-freq" value="' + f[0] + '"' + (me.freq === f[0] ? ' checked' : '') + '><span>' + f[1] + (f[0] === 'instant' ? '<small>New shows emailed the moment we spot them.</small>' : '') + '</span></label>').join('') + '</div>' +
       '<p class="fine">Digests go out in your time zone (' + esc(me.tz) + ')' + (me.tz !== tz() ? '. <button type="button" class="linkish" data-acct-act="tz">Use this device\'s, ' + esc(tz()) + '</button>' : '') + '.</p>' +
+      (news ? chk('newsletter', me.newsletter, 'The Rave Monitor newsletter', 'Now and then, by email, and separate from your alerts. Unsubscribe from any issue, or here.') : '') +
       '<h3>Colors</h3><p class="fine">' + (a && a.theme.name() ? esc(a.theme.name()) + ', saved to your account, so your colors follow you to every device.' : 'Your colors are saved to your account, so they follow you to every device.') + '</p>' +
       '<div class="acct-row"><button type="button" class="btn" data-acct-act="colors">Change colors</button></div>' +
       '<h3>Your account</h3><div class="acct-row">' +
@@ -497,6 +504,7 @@
     const p = t.dataset.acctPref;
     if (p === 'mine') { patch({ local: { mine: t.checked }, send: { mine: t.checked } }); return; }
     if (p === 'scene') { patch({ local: { scene: t.checked }, send: { scene: t.checked } }); return; }
+    if (p === 'newsletter') { patch({ local: { newsletter: t.checked }, send: { newsletter: t.checked } }); return; }
     if (p) { const alerts = Object.assign({}, A.me.alerts, { [p]: t.checked }); patch({ local: { alerts }, send: { alerts } }); }
   });
   document.addEventListener('submit', ev => {

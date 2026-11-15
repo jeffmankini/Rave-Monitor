@@ -160,7 +160,7 @@ test('a run writes alerts once, emails them and keeps count', { skip }, async ()
   for (const f of FOLLOWS) D.db.prepare('INSERT INTO follows (user_id, kind, key, label, created_at) VALUES (?, ?, ?, ?, 0)').run(f.user_id, f.kind, f.key, f.label);
   for (const s of SAVES) D.db.prepare('INSERT INTO saves (user_id, event_id, title, created_at) VALUES (?, ?, ?, 0)').run(s.user_id, s.event_id, 'x');
   const outbox = [];
-  const mail = { from: 'hello@ravemonitor.com', fromName: 'Rave Monitor', stream: async () => 'alerts', send: async msgs => { outbox.push(...msgs); return { ok: true, status: 200, data: msgs.map(m => ({ ErrorCode: m.To.startsWith('u2') ? 406 : 0 })) }; } };
+  const mail = { from: 'hello@ravemonitor.com', fromName: 'Rave Monitor', stream: async () => 'outbound', send: async msgs => { outbox.push(...msgs); return { ok: true, status: 200, data: msgs.map(m => ({ ErrorCode: m.To.startsWith('u2') ? 406 : 0 })) }; } };
   const feed = { cities: [{ id: 'milwaukee', name: 'Milwaukee' }, { id: 'chicago', name: 'Chicago' }], events: EVENTS.slice(2) };
   const curated = [{ name: 'split/shift', match: ['splitshift', 'split shift'], city: 'milwaukee' }];
   const quiet = () => {};
@@ -170,7 +170,7 @@ test('a run writes alerts once, emails them and keeps count', { skip }, async ()
   assert.deepEqual(D.rows('SELECT user_id, kind FROM notifications ORDER BY id').map(r => r.user_id + ' ' + r.kind), ['u1 reminder', 'u1 picks']);
   assert.equal(outbox.length, 1);
   assert.equal(outbox[0].To, 'u1@example.com');
-  assert.equal(outbox[0].MessageStream, 'alerts');
+  assert.equal(outbox[0].MessageStream, 'outbound');
   assert.match(outbox[0].Headers[0].Value, /^<https:\/\/api\.ravemonitor\.com\/v1\/unsubscribe\?u=u1&t=u{32}>$/);
   assert.equal(outbox[0].Headers[1].Value, 'List-Unsubscribe=One-Click');
   assert.match(outbox[0].HtmlBody, /\?event=ra%3A3/);

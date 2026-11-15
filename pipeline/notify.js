@@ -26,7 +26,7 @@ import { venueKey } from './venues.js';
 import { slug } from './lib/util.js';
 import { akey, lkey } from '../worker/api/src/keys.js';
 import { alertsEmail, when } from '../worker/api/src/emails.js';
-import { postmark, sendBatch, message } from '../worker/api/src/postmark.js';
+import { sendBatch, message } from '../worker/api/src/postmark.js';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const HOUR = 36e5, DAY = 24 * HOUR;
@@ -280,15 +280,12 @@ export async function findDatabase({ token, account, name, fetchImpl = fetch }) 
   return db ? db.uuid : null;
 }
 
-/** Alerts and digests go out on a broadcast stream of their own, made the first time. */
-export async function alertStream(token, fetchImpl = fetch) {
-  const got = await postmark(token, '/message-streams/alerts', undefined, fetchImpl, 'GET');
-  if (got.ok) return 'alerts';
-  const made = await postmark(token, '/message-streams', { ID: 'alerts', Name: 'Alerts and digests', MessageStreamType: 'Broadcasts', SubscriptionManagementConfiguration: { UnsubscribeHandlingType: 'Custom' } }, fetchImpl);
-  if (made.ok) return 'alerts';
-  console.log(`Couldn't make Postmark's "alerts" stream (${made.status} ${(made.data && made.data.Message) || ''}); using the default stream.`);
-  return 'outbound';
-}
+// Alerts and digests are transactional email in Postmark's terms: each goes to one person, about what
+// they follow or saved, like the comment notifications and weekly digests Postmark lists as transactional.
+// So they use the server's default transactional stream, with our own unsubscribe link and one-click
+// headers. The newsletter, the same email to everyone who asked for it, has a broadcast stream of its
+// own (pipeline/newsletter.js).
+const ALERT_STREAM = process.env.POSTMARK_STREAM || 'outbound';
 
 /* ---------- the run ---------- */
 
@@ -360,7 +357,8 @@ export async function run({ db, feed, venues, curated, cities, now = Date.now(),
     await db.batch([
       ...stamp(done, now), ...stamp(dead, 0),
       ...done.filter(em => em.digest).map(em => ({ sql: 'UPDATE users SET digest_at = ? WHERE id = ?', params: [now, em.user.id] })),
-      ...dead.map(em => ({ sql: "UPDATE users SET email_freq = 'off' WHERE id = ?", params: [em.user.id] }))
+      // A dead address, or one that complained: no alerts, and no newsletter either.
+      ...dead.map(em => ({ sql: "UPDATE users SET email_freq = 'off', newsletter = 0 WHERE id = ?", params: [em.user.id] }))
     ]);
   }
   log(`Emails: ${sent} sent${failed ? `, ${failed} failed` : ''}${inactive ? `, ${inactive} to addresses Postmark won't deliver to (emails turned off for them)` : ''}.`);
@@ -395,7 +393,7 @@ async function main() {
   const cities = JSON.parse(fs.readFileSync(path.join(ROOT, 'config', 'cities.json'), 'utf8')).cities;
   const mail = pm ? {
     from: process.env.MAIL_FROM || 'hello@ravemonitor.com', fromName: process.env.MAIL_FROM_NAME || 'Rave Monitor',
-    stream: () => alertStream(pm), send: msgs => sendBatch(pm, msgs)
+    stream: async () => ALERT_STREAM, send: msgs => sendBatch(pm, msgs)
   } : null;
   await run({
     db: d1Rest({ token, account, database }), feed, venues, curated, cities: Array.isArray(cities) ? cities : Object.entries(cities).map(([id, c]) => ({ id, ...c })), mail,
