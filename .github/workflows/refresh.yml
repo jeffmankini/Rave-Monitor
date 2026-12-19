@@ -120,6 +120,8 @@ jobs:
           elif [ "$now" -lt "$cut" ] || [ "$last" -ge "$cut" ]; then
             echo "Not publishing: the site goes to Netlify once a day, after $PUBLISH_AT UTC (last: $(date -u -d @$last '+%F %H:%M') UTC)."; exit 0
           fi
+          n=$(node -e 'console.log((JSON.parse(require("fs").readFileSync("public/events.json")).events || []).length)')
+          if [ "$n" -eq 0 ]; then echo "::error::Not publishing: the feed has no listings (are the source secrets set?)."; exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           export GIT_INDEX_FILE="$RUNNER_TEMP/site-index"
