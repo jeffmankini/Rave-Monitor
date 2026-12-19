@@ -35,7 +35,7 @@ Free APIs (Ticketmaster, Skiddle) ───────────────�
                                public/events.json  →  dist/ (index.html + events.json)
 NTS Radio + YouTube → pipeline/streams.js → public/streams.json ─┘
                                                  ▼
-                 GitHub Actions, every 3 hours → GitHub Pages (and optionally Netlify)
+                 GitHub Actions, every 3 hours → the site branch → Netlify, once a day
 ```
 
 - **Normalize.** Every source maps to one event shape: title, start and end, venue and coordinates, lineup, genres, price, ticket status and source links.
@@ -62,12 +62,12 @@ npm test
    - `TICKETMASTER_KEY`: free at developer.ticketmaster.com.
    - `SKIDDLE_KEY`: free at skiddle.com/api/join.php (UK listings).
    - `YOUTUBE_KEY`: a free YouTube Data API v3 key, for livestreams (see below).
-3. In **Settings → Pages**, set the source to **GitHub Actions**.
-4. In **Actions → Refresh listings**, choose **Run workflow**.
+3. In **Actions → Refresh listings**, choose **Run workflow**. That run builds the site and pushes it to the `site` branch.
+4. In Netlify, import the repo with **site** as the branch to deploy, no build command and `.` as the publish directory.
 
 The job then runs every 3 hours. Sources without a key are skipped and reported on the page (open "Live listings" in the header). To pull every source again right away, run it with "Ignore saved scrapes" ticked. To pull only some again, fill in "Pull just these again now" with sources or source:city pairs, such as `ra:berlin,ra:london`; their new listings are added to what was saved.
 
-To deploy to Netlify as well, add `NETLIFY_AUTH_TOKEN` and `NETLIFY_SITE_ID` secrets.
+The listings, archive and alerts refresh every 3 hours, but the site is published to Netlify once a day: the first run after `PUBLISH_AT` (12:00 UTC) pushes `dist/` to the `site` branch, and Netlify deploys that. Each Netlify production deploy costs 15 credits, so publishing every run would be about 240 deploys a month. A run started by hand publishes unless you untick "Publish the site". Alerts read each run's own feed, not the live site.
 
 To run locally with real data, copy `.env.example` to `.env`, fill it in, then `npm run build && npm run serve`.
 

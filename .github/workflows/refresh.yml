@@ -1,6 +1,10 @@
 name: Refresh listings
 
-# Every 3 hours, mainly so the Streams tab stays current. Each source reuses its last pull until it
+# Every 3 hours, mainly so the Streams tab and alerts stay current. The site itself is published to
+# Netlify once a day (the first run after PUBLISH_AT UTC) and on runs started by hand: the build pushes
+# dist/ to the `site` branch, which Netlify serves. Each Netlify production deploy costs credits, so
+# publishing every run would cost about 240 deploys a month.
+# Each source reuses its last pull until it
 # is older than maxAgeHours in config/sources.json: the free APIs refresh about daily, the paid
 # scrapers monthly, so the extra runs cost nothing.
 on:
@@ -16,11 +20,18 @@ on:
         description: "Pull just these again now, e.g. ra:berlin,ra:london (empty: usual schedule)"
         type: string
         default: ''
+      publish:
+        description: Publish the site to Netlify at the end of this run
+        type: boolean
+        default: true
 
 permissions:
-  contents: write   # to push the archive branch
-  pages: write
-  id-token: write
+  contents: write   # to push the archive and site branches
+
+env:
+  # Scheduled runs publish the site once a day, on the first run after this time (UTC). 12:00 UTC is
+  # 6am in Milwaukee in winter; the run at 12:23 publishes.
+  PUBLISH_AT: '12:00'
 
 concurrency:
   group: refresh
@@ -85,35 +96,44 @@ jobs:
         run: |
           node scripts/build-site.js
           if [ -d archive-data/events ]; then node --no-warnings pipeline/archive-export.js archive-data dist/archive; fi
-      - name: Deploy to Netlify (optional)
-        env:
-          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
-          NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
+      - name: Keep the feed for the alerts
         run: |
-          if [ -n "$NETLIFY_AUTH_TOKEN" ] && [ -n "$NETLIFY_SITE_ID" ]; then
-            npx --yes netlify-cli@17 deploy --prod --dir=dist --site "$NETLIFY_SITE_ID"
-          else
-            echo "Netlify secrets not set; deploying to GitHub Pages only."
-          fi
-      - uses: actions/upload-pages-artifact@v3
+          mkdir -p feed && cp public/events.json feed/
+          cp dist/archive/data/venues.json feed/ 2>/dev/null || true
+      - uses: actions/upload-artifact@v4
         with:
-          path: dist
+          name: feed
+          path: feed
+          retention-days: 2
+      - name: Publish to Netlify
+        # Netlify deploys whatever lands on the site branch: one commit holding exactly dist/, replacing
+        # the last one (fetched first, so only changed files upload).
+        env:
+          EVENT: ${{ github.event_name }}
+          PUBLISH: ${{ inputs.publish }}
+        run: |
+          last=0
+          if git fetch -q --depth=1 origin site 2>/dev/null; then last=$(git log -1 --format=%ct FETCH_HEAD); fi
+          now=$(date -u +%s); cut=$(date -u -d "today $PUBLISH_AT" +%s)
+          if [ "$EVENT" = workflow_dispatch ]; then
+            [ "$PUBLISH" = true ] || { echo "Not publishing: publish was off for this run."; exit 0; }
+          elif [ "$now" -lt "$cut" ] || [ "$last" -ge "$cut" ]; then
+            echo "Not publishing: the site goes to Netlify once a day, after $PUBLISH_AT UTC (last: $(date -u -d @$last '+%F %H:%M') UTC)."; exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          export GIT_INDEX_FILE="$RUNNER_TEMP/site-index"
+          rm -f "$GIT_INDEX_FILE"
+          git --work-tree=dist add -A .
+          commit=$(git commit-tree "$(git write-tree)" -m "Site $(date -u '+%F %H:%M') UTC")
+          git push -q -f origin "$commit:refs/heads/site"
+          echo "Published $(git --work-tree=dist ls-files | wc -l) files to the site branch; Netlify deploys it."
 
-  deploy:
-    needs: build
-    runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - id: deployment
-        uses: actions/deploy-pages@v4
-
-  # Alerts for people with accounts (pipeline/notify.js), once the new listings are live: new shows
+  # Alerts for people with accounts (pipeline/notify.js), from this run's listings: new shows
   # from who they follow, reminders and changes for saved shows, weekly picks, and the emails.
   # Does nothing until accounts are set up (see the README).
   alerts:
-    needs: deploy
+    needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -121,9 +141,14 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - uses: actions/download-artifact@v4
+        with:
+          name: feed
+          path: feed
       - name: Write and email alerts
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           POSTMARK_TOKEN: ${{ secrets.POSTMARK_TOKEN }}
-        run: node pipeline/notify.js --feed https://ravemonitor.com/events.json --venues https://ravemonitor.com/archive/data/venues.json
+        # This run's own feed, so alerts stay every 3 hours whenever the site is published.
+        run: node pipeline/notify.js --feed feed/events.json --venues feed/venues.json
