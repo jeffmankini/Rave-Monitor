@@ -755,7 +755,7 @@ a.strow.playing { background: rgba(var(--now-rgb), .07); }
 }
 
 /* ---------- mid-size windows ----------
-   The header keeps room for the search: the Donate button becomes its icon, and below 1100px the feed chip
+   The header keeps room for the search: the header buttons shrink to icons, and below 1100px the feed chip
    steps aside (its About panel is in the footer too). */
 @media (min-width: 760px) and (max-width: 1279px) and (min-height: 500px) {
   .support { width: 32px; padding: 0; justify-content: center; }
@@ -773,7 +773,7 @@ a.strow.playing { background: rgba(var(--now-rgb), .07); }
 /* Phone-only controls, hidden on wider screens. */
 .win-pick, .lg-toggle, .mapfab { display: none; }
 @media (max-width: 759px), (max-height: 499px) and (max-width: 1099px) {
-  /* Header: one row (brand and Donate), then a full-width search. Clock and Peakcon live in the tabs. */
+  /* Header: one row (brand and buttons), then a full-width search. Clock and Peakcon live in the tabs. */
   .top { flex-wrap: wrap; gap: 8px 10px; padding: max(8px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) 8px max(12px, env(safe-area-inset-left)); }
   .brand-word { font-size: 14px; }
     .clock, .peak-pill, .demo-chip { display: none; }

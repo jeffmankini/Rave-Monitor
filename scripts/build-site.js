@@ -14,7 +14,10 @@ let html = read('site/index.html');
 const themes = loadThemes(JSON.parse(read('config/themes.json')));
 const THEME_HEAD = themeHead(themes);
 // What's new (config/updates.json): the map page's panel and /updates/.
-const updates = loadUpdates(JSON.parse(read('config/updates.json')).updates);
+// While donations are off (config/site.json "donations": false), entries about them are left out.
+const donationsOff = JSON.parse(read('config/site.json')).donations === false;
+const updates = loadUpdates(JSON.parse(read('config/updates.json')).updates)
+  .filter(u => !(donationsOff && /donat|stripe/i.test(u.title + ' ' + u.text)));
 // The page also gets the curated record labels (config/labels.json), so a search for a label with
 // nothing coming up can point to the archive, and rough time-zone positions (site/tz.json, from
 // scripts/make-tz.js) to start the map near a visitor without asking for their location.
@@ -86,6 +89,13 @@ parts.__APP_JS__ = `window.RM_ACCOUNTS = ${accountsApi ? JSON.stringify({ api: a
 // config/site.json "donations": false hides Donate (and the About panel's line about it).
 const donations = !!accountsApi && site.donations !== false;
 parts.__EXTRA_JS__ = `window.RM_DONATE = ${donations ? JSON.stringify({ api: accountsApi }) : 'null'};\n` + parts.__EXTRA_JS__;
+// Off: the Donate button, pop-up, styles and code aren't in the page at all.
+if (!donations) {
+  parts.__EXTRA_JS__ = parts.__EXTRA_JS__.replace(read('site/donate.js'), '');
+  html = html.replace(/\n\s*<button class="support" id="donate-btn"[^\n]*/, '')
+    .replace(/\n<dialog id="donate"[\s\S]*?<\/dialog>\n/, '\n')
+    .replace(/\/\* ---------- donations \(site\/donate\.js\)[\s\S]*?(?=\/\* ---------- )/, '');
+}
 if (!donations) html = html.replace(/ If it's useful to you, you can <button type="button" class="linkish" data-act="donate">donate<\/button>, once or every month, to keep it running\./, () => '');
 parts.__ACCOUNT_JS__ = accountsApi ? read('site/account.js') : '';
 html = html.replace('__ACCOUNTS_ABOUT__', () => accountsApi ? '    <p>If you make an account, we keep your email address, what you follow and save, your settings and your alerts, to show them to you here and to email the alerts you ask for (sent through Postmark). There\'s no password: each sign-in is a link we email you. You can delete everything from your account\'s settings, and ask us for a copy of it any time.</p>' : '');
