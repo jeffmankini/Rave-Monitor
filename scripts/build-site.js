@@ -87,7 +87,10 @@ if (accountsApi && !/^(https:\/\/|http:\/\/localhost[:/])[^\s'"<>]+$/.test(accou
 const accountsTs = process.env.ACCOUNTS_TURNSTILE !== undefined ? process.env.ACCOUNTS_TURNSTILE : turnstileKey;
 parts.__APP_JS__ = `window.RM_ACCOUNTS = ${accountsApi ? JSON.stringify({ api: accountsApi, turnstile: accountsTs }) : 'null'};\n` + parts.__APP_JS__;
 // Donations (site/donate.js) go through the same Worker; without it, the Donate button stays hidden.
-parts.__EXTRA_JS__ = `window.RM_DONATE = ${accountsApi ? JSON.stringify({ api: accountsApi }) : 'null'};\n` + parts.__EXTRA_JS__;
+// config/site.json "donations": false hides Donate (and the About panel's line about it).
+const donations = !!accountsApi && site.donations !== false;
+parts.__EXTRA_JS__ = `window.RM_DONATE = ${donations ? JSON.stringify({ api: accountsApi }) : 'null'};\n` + parts.__EXTRA_JS__;
+if (!donations) html = html.replace(/ If it's useful to you, you can <button type="button" class="linkish" data-act="donate">donate<\/button>, once or every month, to keep it running\./, () => '');
 parts.__ACCOUNT_JS__ = accountsApi ? read('site/account.js') : '';
 html = html.replace('__ACCOUNTS_ABOUT__', () => accountsApi ? '    <p>If you make an account, we keep your email address, what you follow and save, your settings and your alerts, to show them to you here and to email the alerts you ask for (sent through Postmark). There\'s no password: each sign-in is a link we email you. You can delete everything from your account\'s settings, and ask us for a copy of it any time.</p>' : '');
 for (const [k, v] of Object.entries(parts)) {
