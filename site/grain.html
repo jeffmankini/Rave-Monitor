@@ -1,0 +1,8 @@
+<!-- Print grain over every page, like a record sleeve: a 160px noise tile (site/static/grain.png, light
+     and dark specks) fixed over everything. It never takes clicks, and it's dropped for people who ask
+     for more contrast and when printing. Change the strength with --grain on :root (0 turns it off). -->
+<style>
+:root { --grain: .55; }
+body::after { content: ""; position: fixed; inset: 0; z-index: 9000; pointer-events: none; background: url(/grain.png) 0 0 / 160px; opacity: var(--grain); }
+@media (prefers-contrast: more), print { body::after { display: none; } }
+</style>

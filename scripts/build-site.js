@@ -50,7 +50,9 @@ if (GA_ID && !/^G-[A-Z0-9]{4,16}$/.test(GA_ID)) throw new Error(`gaMeasurementId
 // defaults and the Analytics tag, so the visitor's choice applies before anything is counted.
 const consentFile = path.join(ROOT, 'site', 'consent.html');
 const consent = fs.existsSync(consentFile) ? fs.readFileSync(consentFile, 'utf8').replace(/<!--[\s\S]*?-->/g, '').trim() : '';
-const head = GA_ID ? read('site/analytics.html').split('__GA_ID__').join(GA_ID).replace('<!-- CONSENT TOOL -->', () => consent).trim() : consent;
+const headCore = GA_ID ? read('site/analytics.html').split('__GA_ID__').join(GA_ID).replace('<!-- CONSENT TOOL -->', () => consent).trim() : consent;
+// The grain texture (site/grain.html) is part of every page's head too.
+const head = headCore + '\n' + read('site/grain.html').replace(/<!--[\s\S]*?-->\s*/, '');
 html = html.replace('__HEAD_START__', () => head);
 // Every page: the color themes, right after its theme-color tag (which the choice also sets).
 const withTheme = (page, name) => {
@@ -153,6 +155,8 @@ fs.writeFileSync(path.join(dist, '_headers'), `/*
   Cache-Control: public, max-age=2592000
 /favicon.svg
   Cache-Control: public, max-age=604800
+/grain.png
+  Cache-Control: public, max-age=2592000
 /favicon.ico
   Cache-Control: public, max-age=604800
 /apple-touch-icon.png
