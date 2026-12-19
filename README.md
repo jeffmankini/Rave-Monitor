@@ -1,4 +1,4 @@
-# Rave Monitor, by [Geff Bohm](https://geffbohm.com)
+# Rave Monitor
 
 Live at [ravemonitor.com](https://ravemonitor.com). Like it? Use the Donate button there, once or monthly. A live map of electronic music: club nights, festivals, day parties and where touring DJs play next.
 
@@ -124,7 +124,7 @@ To build it locally: `node pipeline/archive.js <dir> public/events.json cache/no
 - The contact page (`/contact/`) is built when `config/site.json` has `contactEndpoint` and `turnstileSiteKey`. Its back end is a Cloudflare Worker (`worker/api`, which also serves accounts) that checks Cloudflare Turnstile, a per-IP rate limit and a honeypot, then emails the message through Cloudflare Email Routing with Reply-To set to the visitor; nothing is stored. `.github/workflows/api-worker.yml` deploys it to `api.ravemonitor.com` when it changes, with the GitHub Actions secrets `CLOUDFLARE_API_TOKEN` (Account > Workers Scripts > Edit, Account Settings > Read, Zone > Workers Routes > Edit), `CLOUDFLARE_ACCOUNT_ID`, `CONTACT_TO` (the verified Email Routing destination) and `TURNSTILE_SECRET`.
 - `config/legal.json` lists the policy pages built to `/<slug>/` (Termageddon policies by their embed ID, or the page's own text, like the accessibility statement). They're linked from the About panel and from each other, with the consent tool's Privacy Settings link.
 - `config/sources.json`: `feedDays` (31) is how far ahead the feed goes. Keep `windowDays` as it is: saved scrapes are matched by it, so changing it means paying for every scrape again.
-- `config/artists.json` lists artists people can find in search and follow even when nothing of theirs is listed (Geff Bohm and BRKS, for two), with their links: website, Resident Advisor, YouTube, Spotify, SoundCloud, Instagram and Facebook, each optional.
+- `config/artists.json` lists artists people can find in search and follow even when nothing of theirs is listed (BRKS, for one), with their links: website, Resident Advisor, YouTube, Spotify, SoundCloud, Instagram and Facebook, each optional.
 - `config/electronic-acts.json` lists acts that are electronic music even when Ticketmaster files them under Rock, Pop or Alternative (Boy Harsher, Gary Numan, The Floozies): a Ticketmaster listing they headline stays in the feed. Acts billed on a Resident Advisor or DICE night in the same run count without being listed.
 - `config/streams.json` sets the YouTube channels for the Streams tab (add any channel id; `genres` and `city` are optional) and how far ahead NTS shows are listed.
 - `config/sources.json` turns sources on or off and sets cities, caps, spending limits and how long a scrape stays fresh. Any Apify actor can be swapped in by changing `actor` and its `normalize()` in `pipeline/sources/`.
