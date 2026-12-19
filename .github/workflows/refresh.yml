@@ -9,7 +9,7 @@ name: Refresh listings
 # scrapers monthly, so the extra runs cost nothing.
 on:
   schedule:
-    - cron: '23 */3 * * *'
+    - cron: '17 */3 * * *'
   workflow_dispatch:
     inputs:
       fresh:
@@ -30,7 +30,7 @@ permissions:
 
 env:
   # Scheduled runs publish the site once a day, on the first run after this time (UTC). 12:00 UTC is
-  # 6am in Milwaukee in winter; the run at 12:23 publishes.
+  # 6am in Milwaukee in winter; the run at 12:17 publishes.
   PUBLISH_AT: '12:00'
 
 concurrency:
