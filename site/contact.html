@@ -142,15 +142,12 @@ footer a { color: var(--ink-2); }
       });
   });
 
-  // Privacy Settings opens the consent tool (Usercentrics version 3, or version 2's UC_UI).
+  // Privacy Settings opens the consent banner (site/consent.html).
   document.addEventListener('click', function (e) {
     var a = e.target.closest && e.target.closest('[data-act="privacy-settings"]');
     if (!a) return;
     e.preventDefault();
-    try {
-      if (window.__ucCmp && typeof window.__ucCmp.showSecondLayer === 'function') window.__ucCmp.showSecondLayer();
-      else if (window.UC_UI && typeof window.UC_UI.showSecondLayer === 'function') window.UC_UI.showSecondLayer();
-    } catch (err) { /* the consent tool isn't loaded */ }
+    if (window.rmConsent) window.rmConsent.open();
   });
 })();
 </script>

@@ -1,36 +1,29 @@
 {
-  "_comment": "Policy pages, each built to /<slug>/ in the site's look. termageddon: the policy ID from Termageddon's embed code (the policy loads from Termageddon, so edits there show up without a rebuild). html: the page's own text. All are linked from the About panel and from every policy page, with the consent tool's Privacy Settings link. footer: the short label used in the site footer.",
+  "_comment": "Policy pages, each built to /<slug>/ in the site's look. file: the page's text, an HTML file in config/legal/ (edit it there and the next build publishes it). html: short text kept here instead. All are linked from the About panel and every footer, with Privacy Settings, which reopens the consent banner (site/consent.html). footer: the short label used in the site footer. /eula/ redirects to the Terms of Service.",
   "pages": [
     {
       "slug": "privacy-policy",
       "title": "Privacy Policy",
-      "termageddon": "Y20xdFVsTlhja1p5UjJRcmFVRTlQUT09",
-      "footer": "Privacy"
+      "footer": "Privacy",
+      "file": "config/legal/privacy-policy.html"
     },
     {
       "slug": "cookie-policy",
       "title": "Cookie Policy",
-      "termageddon": "TVU5RFVGQlBkSFppWlVJd1ZuYzlQUT09",
-      "footer": "Cookies"
+      "footer": "Cookies",
+      "file": "config/legal/cookie-policy.html"
     },
     {
       "slug": "terms-of-service",
       "title": "Terms of Service",
-      "termageddon": "V1U5S01VaFNjVWxKZG1NeVpHYzlQUT09",
-      "footer": "Terms"
-    },
-    {
-      "slug": "eula",
-      "title": "End User License Agreement",
-      "short": "EULA",
-      "termageddon": "UjJsSk9IZGtUMjVOVkVkdWVXYzlQUT09",
-      "footer": "EULA"
+      "footer": "Terms",
+      "file": "config/legal/terms-of-service.html"
     },
     {
       "slug": "disclaimer",
       "title": "Disclaimer",
-      "termageddon": "VjJsNE5rTlhUblozT0hoU1NuYzlQUT09",
-      "footer": "Disclaimer"
+      "footer": "Disclaimer",
+      "file": "config/legal/disclaimer.html"
     },
     {
       "slug": "accessibility",

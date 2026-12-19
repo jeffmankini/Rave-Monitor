@@ -1,11 +1,76 @@
 <!--
-  The consent tool (Termageddon + Usercentrics, version 3), exactly as Termageddon gives it, with this
-  site's settings ID. The build puts it at the top of every page's head: after the Google Consent Mode
-  defaults and before Google Analytics, so the visitor's choice applies to Analytics. In the Usercentrics
-  settings, keep Google Consent Mode on so the choice is passed to Analytics.
+  The site's own consent banner (no third-party consent tool). The build puts it at the top of every
+  page's head, after the Google Consent Mode defaults and before Google Analytics, so a saved choice
+  applies before anything is counted.
+  - The choice is kept in local storage as rm_consent ("granted" or "denied") and passed to Google
+    Consent Mode as analytics_storage. Ads storage stays denied everywhere (analytics.html).
+  - Browsers that send Global Privacy Control get "denied" and never see the banner.
+  - Until someone chooses, Consent Mode's defaults apply: analytics off in the EEA, the UK and
+    Switzerland, on elsewhere.
+  - The footer's Privacy Settings link calls window.rmConsent.open() to change the choice.
 -->
-<link rel="preconnect" href="//privacy-proxy.usercentrics.eu">
-<link rel="preload" href="//privacy-proxy.usercentrics.eu/latest/uc-block.bundle.js" as="script">
-<script type="application/javascript" src="https://privacy-proxy.usercentrics.eu/latest/uc-block.bundle.js"></script>
-<script id="usercentrics-cmp" src="https://web.cmp.usercentrics.eu/ui/loader.js" data-settings-id="75G9HvZc79oYZD" async></script>
-<script>uc.setCustomTranslations('https://termageddon.ams3.cdn.digitaloceanspaces.com/translations/');</script>
+<style>
+.rmc { position: fixed; z-index: 2147483000; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); max-width: 520px; margin: 0 auto; padding: 14px 16px; border: 1px solid var(--line, #1f2547); border-radius: 12px; background: var(--deck, #0c0f22); color: var(--ink-2, #a9abcb); font: 14px/1.5 "Archivo", "Helvetica Neue", Arial, sans-serif; box-shadow: 0 10px 40px rgba(0,0,0,.5); }
+.rmc[hidden] { display: none; }
+.rmc p { margin: 0 0 12px; }
+.rmc a { color: var(--ink, #eceaf6); }
+.rmc-b { display: flex; flex-wrap: wrap; gap: 8px; }
+.rmc button { flex: 1 1 auto; min-height: 40px; padding: 8px 14px; border-radius: 8px; border: 1px solid var(--line, #1f2547); background: transparent; color: var(--ink, #eceaf6); font: inherit; font-weight: 650; cursor: pointer; }
+.rmc button.rmc-y { background: var(--now, #f6ecd8); border-color: var(--now, #f6ecd8); color: var(--now-ink, #15131f); }
+.rmc button[aria-pressed="true"]::after { content: " ✓"; }
+.rmc button:focus-visible { outline: 2px solid var(--now, #f6ecd8); outline-offset: 2px; }
+</style>
+<script>
+(function () {
+  var KEY = 'rm_consent';
+  function get() { try { return localStorage.getItem(KEY); } catch (e) { return null; } }
+  function apply(v) { if (typeof gtag === 'function') gtag('consent', 'update', { analytics_storage: v }); }
+  function clearGa() {
+    document.cookie.split(';').forEach(function (c) {
+      var n = c.split('=')[0].trim();
+      if (n.indexOf('_ga') !== 0) return;
+      ['', '; domain=' + location.hostname, '; domain=.' + location.hostname.replace(/^www\./, '')].forEach(function (d) {
+        document.cookie = n + '=; Max-Age=0; path=/' + d;
+      });
+    });
+  }
+  var saved = get();
+  var gpc = !!navigator.globalPrivacyControl;
+  if (saved === 'granted' || saved === 'denied') apply(saved);
+  else if (gpc) apply(saved = 'denied');
+  var box;
+  function choose(v) {
+    try { localStorage.setItem(KEY, v); } catch (e) { /* private browsing: this visit only */ }
+    saved = v; apply(v);
+    if (v === 'denied') clearGa();
+    if (box) box.hidden = true;
+  }
+  function build() {
+    box = document.createElement('div');
+    box.className = 'rmc';
+    box.setAttribute('role', 'region');
+    box.setAttribute('aria-label', 'Privacy choices');
+    box.hidden = true;
+    box.innerHTML = '<p>Rave Monitor uses Google Analytics to count visits and see which features get used. No ads, and nothing is sold about you. Is that OK? <a href="/cookie-policy/">Cookie Policy</a></p>' +
+      '<div class="rmc-b"><button type="button" class="rmc-y" data-v="granted">Allow analytics</button><button type="button" data-v="denied">No thanks</button></div>';
+    box.addEventListener('click', function (e) {
+      var b = e.target.closest && e.target.closest('button[data-v]');
+      if (b) choose(b.getAttribute('data-v'));
+    });
+    document.body.appendChild(box);
+  }
+  function open() {
+    if (!box) build();
+    var bs = box.querySelectorAll('button[data-v]');
+    for (var i = 0; i < bs.length; i++) bs[i].setAttribute('aria-pressed', String(bs[i].getAttribute('data-v') === saved));
+    box.hidden = false;
+    bs[0].focus();
+  }
+  window.rmConsent = { open: open, get: function () { return saved; } };
+  function start() {
+    build();
+    if (saved !== 'granted' && saved !== 'denied') box.hidden = false;
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+})();
+</script>

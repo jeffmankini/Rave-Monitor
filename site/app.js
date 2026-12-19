@@ -188,14 +188,11 @@
       track('view_map_area', { city: cut(top ? S.ds.cityById[top.id].name : ''), listings: D.L.win.length });
     }
   }
-  // The consent tool's settings (Usercentrics: version 3 API, or version 2's UC_UI).
+  // Privacy Settings: reopens the consent banner (site/consent.html).
   function privacySettings() {
     const d = $('#about');
     if (d && d.open) { if (d.close) d.close(); else d.removeAttribute('open'); } // a modal dialog would sit on top of it
-    try {
-      if (window.__ucCmp && typeof window.__ucCmp.showSecondLayer === 'function') window.__ucCmp.showSecondLayer();
-      else if (window.UC_UI && typeof window.UC_UI.showSecondLayer === 'function') window.UC_UI.showSecondLayer();
-    } catch (err) { /* the consent tool isn't loaded */ }
+    if (window.rmConsent) window.rmConsent.open();
   }
   function routeGigs(aid) {
     return S.ds.events.filter(e => e.end > S.now && (e.heads.indexOf(aid) >= 0 || e.support.indexOf(aid) >= 0)).sort((a, b) => a.start - b.start).slice(0, 12);

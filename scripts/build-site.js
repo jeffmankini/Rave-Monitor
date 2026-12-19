@@ -59,8 +59,8 @@ html = withTheme(html, 'site/index.html');
 const legal = JSON.parse(read('config/legal.json'));
 const escHtml = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 // The footer (every page) has the archive, the policies and the consent tool's Privacy Settings link
-// (with the id Usercentrics looks for); the About panel lists the policies by full name.
-const PSL = id => `<a href="#"${id ? ' id="usercentrics-psl"' : ''} data-act="privacy-settings">Privacy Settings</a>`;
+// the About panel lists the policies by full name.
+const PSL = () => '<a href="#" data-act="privacy-settings">Privacy Settings</a>';
 // The contact form (site/contact.html, worker/api) needs its Worker address and a Turnstile site key.
 const contactEndpoint = process.env.CONTACT_ENDPOINT || site.contactEndpoint || '';
 const turnstileKey = process.env.TURNSTILE_SITE_KEY || site.turnstileSiteKey || '';
@@ -73,10 +73,6 @@ const legalLinks = legal.pages.map(p => `<a href="/${p.slug}/">${escHtml(p.short
 html = html.replace('__LEGAL_LINKS__', () => legalLinks).replace('__FOOTER_LINKS__', () => mapFooterLinks)
   .replace('__CONTACT_LINK__', () => contact ? 'the <a href="/contact/" style="color:inherit">contact form</a> or ' : '')
   .replace('__UPDATES__', () => updatesHtml(updates, 'h3'));
-function termageddon(id) {
-  if (!/^[A-Za-z0-9=]+$/.test(id)) throw new Error(`Termageddon policy id looks wrong: ${id}`);
-  return `<div id="${id}" class="policy_embed_div" width="640" height="480" aria-live="polite" aria-busy="true">Please wait while the policy is loaded. If it does not load, please <a rel="nofollow" aria-label="click here to view the policy" href="https://policies.termageddon.com/api/policy/${id}" target="_blank">click here to view the policy</a>.</div>\n<script src="https://policies.termageddon.com/api/embed/c/${id}.js"></script>`;
-}
 // The event drawer links to the contact form for listing fixes and removals, when there is one.
 parts.__APP_JS__ = `window.RM_CONTACT = ${contact ? "'/contact/'" : "''"};\n` + parts.__APP_JS__;
 // Accounts (site/account.js, with the API Worker in worker/api): on when config/site.json has
@@ -131,7 +127,7 @@ if (contact) {
 } else fs.rmSync(path.join(dist, 'contact'), { recursive: true, force: true });
 for (const p of legal.pages) {
   if (!/^[a-z0-9-]+$/.test(p.slug)) throw new Error(`policy slug looks wrong: ${p.slug}`);
-  const out = pageTpl.split('__TITLE__').join(escHtml(p.title)).split('__SLUG__').join(p.slug).replace('__CONTENT__', () => (p.termageddon ? termageddon(p.termageddon) : p.html));
+  const out = pageTpl.split('__TITLE__').join(escHtml(p.title)).split('__SLUG__').join(p.slug).replace('__CONTENT__', () => (p.file ? read(p.file) : p.html));
   fs.mkdirSync(path.join(dist, p.slug), { recursive: true });
   fs.writeFileSync(path.join(dist, p.slug, 'index.html'), out);
 }
@@ -158,6 +154,8 @@ fs.writeFileSync(path.join(dist, '_headers'), `/*
 /og-image.jpg
   Cache-Control: public, max-age=604800
 `);
+// The old EULA page now lives in the Terms of Service.
+fs.writeFileSync(path.join(dist, '_redirects'), '/eula/ /terms-of-service/ 301\n/eula /terms-of-service/ 301\n');
 // Search engines: allow everything and point to the sitemap.
 fs.writeFileSync(path.join(dist, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${SITE_URL}/sitemap.xml\n`);
 fs.writeFileSync(path.join(dist, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>
