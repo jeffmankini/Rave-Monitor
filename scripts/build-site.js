@@ -135,6 +135,29 @@ for (const p of legal.pages) {
   fs.mkdirSync(path.join(dist, p.slug), { recursive: true });
   fs.writeFileSync(path.join(dist, p.slug, 'index.html'), out);
 }
+// A missing address gets the site's own page (Netlify serves 404.html for any path it can't find).
+fs.writeFileSync(path.join(dist, '404.html'), pageTpl.split('__TITLE__').join('Page not found').split('__SLUG__').join('404')
+  .replace('__CONTENT__', () => '<p>There\'s nothing at this address. <a href="/">Back to the map</a>, or look through <a href="/archive/">the archive</a>.</p>'));
+// Netlify headers: fonts and icons rarely change, so browsers keep them for 30 days; pages and data
+// stay fresh (Netlify's default). Plus two safe security headers.
+fs.writeFileSync(path.join(dist, '_headers'), `/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+/fonts/*
+  Cache-Control: public, max-age=2592000
+/favicon.svg
+  Cache-Control: public, max-age=604800
+/favicon.ico
+  Cache-Control: public, max-age=604800
+/apple-touch-icon.png
+  Cache-Control: public, max-age=604800
+/icon-192.png
+  Cache-Control: public, max-age=604800
+/icon-512.png
+  Cache-Control: public, max-age=604800
+/og-image.jpg
+  Cache-Control: public, max-age=604800
+`);
 // Search engines: allow everything and point to the sitemap.
 fs.writeFileSync(path.join(dist, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${SITE_URL}/sitemap.xml\n`);
 fs.writeFileSync(path.join(dist, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>
