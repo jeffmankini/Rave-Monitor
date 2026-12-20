@@ -1,23 +1,23 @@
 {
  "updatedAt": "2026-12-20",
- "events": 3212,
+ "events": 3239,
  "firstEvent": "2026-11-05T00:30:00.000Z",
- "lastEvent": "2027-01-19T18:00:00.000Z",
+ "lastEvent": "2027-01-20T19:00:00.000Z",
  "months": {
   "2026-11": 1560,
-  "2026-12": 1228,
-  "2027-01": 424
+  "2026-12": 1249,
+  "2027-01": 430
  },
  "cities": {
-  "london": 426,
+  "london": 450,
   "manchester": 254,
   "losangeles": 221,
+  "glasgow": 178,
   "newyork": 177,
-  "glasgow": 176,
   "bristol": 145,
   "chicago": 136,
   "amsterdam": 126,
-  "leeds": 125,
+  "leeds": 126,
   "berlin": 119,
   "melbourne": 108,
   "denver": 107,
@@ -56,21 +56,21 @@
   "auckland": 1
  },
  "genres": {
-  "electronic": 1339,
-  "house": 1124,
-  "techno": 614,
-  "garage": 326,
-  "disco": 234,
-  "trance": 217,
+  "electronic": 1343,
+  "house": 1143,
+  "techno": 621,
+  "garage": 337,
+  "disco": 239,
+  "trance": 220,
   "misc": 210,
-  "dnb": 185,
-  "bass": 127,
-  "afro": 80
+  "dnb": 188,
+  "bass": 129,
+  "afro": 81
  },
  "sources": {
   "Resident Advisor": 1156,
-  "Ticketmaster": 1085,
-  "Skiddle": 911,
+  "Ticketmaster": 1087,
+  "Skiddle": 938,
   "Posh": 117,
   "Luma": 40,
   "Partiful": 34
