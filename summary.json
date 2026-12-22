@@ -1,12 +1,12 @@
 {
- "updatedAt": "2026-12-21",
- "events": 3258,
+ "updatedAt": "2026-12-22",
+ "events": 3259,
  "firstEvent": "2026-11-05T00:30:00.000Z",
- "lastEvent": "2027-01-21T19:00:00.000Z",
+ "lastEvent": "2027-01-21T23:00:00.000Z",
  "months": {
   "2026-11": 1560,
   "2026-12": 1251,
-  "2027-01": 447
+  "2027-01": 448
  },
  "cities": {
   "london": 460,
@@ -16,8 +16,8 @@
   "newyork": 177,
   "bristol": 145,
   "chicago": 136,
+  "leeds": 127,
   "amsterdam": 126,
-  "leeds": 126,
   "berlin": 119,
   "melbourne": 108,
   "denver": 107,
@@ -57,7 +57,7 @@
  },
  "genres": {
   "electronic": 1352,
-  "house": 1151,
+  "house": 1152,
   "techno": 621,
   "garage": 338,
   "disco": 241,
@@ -70,7 +70,7 @@
  "sources": {
   "Resident Advisor": 1156,
   "Ticketmaster": 1098,
-  "Skiddle": 951,
+  "Skiddle": 952,
   "Posh": 117,
   "Luma": 40,
   "Partiful": 34
