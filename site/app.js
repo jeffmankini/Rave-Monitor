@@ -69,6 +69,8 @@
     return fmtCache[k];
   }
   const tTime = (ms, tz) => F(tz, { hour: 'numeric', minute: '2-digit' }).format(ms);
+  // A venue calendar gives a date but no time (feed timeTBA): 'TBA' wherever its time would show.
+  const eTime = (e, ms, tz) => e && e.tba ? 'TBA' : tTime(ms, tz);
   const tDay = (ms, tz) => F(tz, { weekday: 'short' }).format(ms);
   const tDate = (ms, tz) => F(tz, { weekday: 'short', day: 'numeric', month: 'short' }).format(ms);
   const nf = new Intl.NumberFormat();
@@ -132,8 +134,9 @@
     // A label or venue filter narrows everything to its nights; Peakcon stays the whole scene's.
     const ds = S.label ? Object.assign({}, S.ds, { events: S.ds.events.filter(hasLabel) }) : S.ds, t = S.now, g = S.genres;
     D.ds = ds;
-    D.win = ds.events.filter(e => RM.inWindow(e, ds, t, S.win) && RM.inGenres(e, g));
-    D.live = ds.events.filter(e => RM.isLive(e, t) && RM.inGenres(e, g));
+    D.winAll = ds.events.filter(e => RM.inWindow(e, ds, t, S.win) && RM.inGenres(e, g) && passX(e));
+    D.win = S.day ? D.winAll.filter(passDay) : D.winAll;
+    D.live = ds.events.filter(e => RM.isLive(e, t) && RM.inGenres(e, g) && passX(e));
     D.byCity = new Map();
     D.win.slice().sort((a, b) => (RM.isLive(b, t) - RM.isLive(a, t)) || (RM.importance(b, t) - RM.importance(a, t))).forEach(e => {
       if (!D.byCity.has(e.cityId)) D.byCity.set(e.cityId, []);
@@ -163,12 +166,12 @@
   // The map itself always draws everything (D.*); the lists read D.L.
   function deriveLists() {
     const ds = D.ds, t = S.now, A = S.area;
-    if (!A) { D.L = { area: false, live: D.live, soon: D.soon, win: D.win, wire: D.wire, heat: D.heat, genres: D.genres, surges: D.surges, events: ds.events, cities: D.byCity.size }; return; }
+    if (!A) { D.L = { area: false, live: D.live, soon: D.soon, win: D.win, winAll: D.winAll, wire: D.wire, heat: D.heat, genres: D.genres, surges: D.surges, events: ds.events, cities: D.byCity.size }; return; }
     const inA = e => A.has(e.venueId);
     const events = ds.events.filter(inA), view = Object.assign({}, ds, { events: events });
     const win = D.win.filter(inA);
     D.L = {
-      area: true, live: D.live.filter(inA), soon: D.soon.filter(inA), win: win, wire: D.wire.filter(w => inA(w.e)),
+      area: true, live: D.live.filter(inA), soon: D.soon.filter(inA), win: win, winAll: D.winAll.filter(inA), wire: D.wire.filter(w => inA(w.e)),
       heat: RM.heatIndex(view, t, S.genres), genres: RM.genreIndex(view, t), surges: ds.source === 'demo' ? RM.surges(view, t) : [],
       events: events, cities: new Set(win.map(e => e.cityId)).size
     };
@@ -203,6 +206,7 @@
     live: { label: 'Live now', render: renderLive },
     heat: { label: 'Scene heat', render: renderHeat },
     listings: { label: 'Listings', render: renderListings },
+    tours: { label: 'Tours', render: renderTours },
     venues: { label: 'Venues', render: renderVenues },
     promoters: { label: 'Promoters', render: renderPromoters },
     wire: { label: 'Wire', render: renderWire },
@@ -227,7 +231,7 @@
     const c = city(e), v = venue(e), G = gen(e);
     const names = lineupNames(e, 3);
     return '<li class="erow" data-ev="' + esc(e.id) + '" tabindex="0" role="button">' +
-      '<div class="when"><b>' + tTime(e.start, c.tz) + '</b><span>' + tDay(e.start, c.tz) + '</span></div>' +
+      '<div class="when"><b>' + eTime(e, e.start, c.tz) + '</b><span>' + tDay(e.start, c.tz) + '</span></div>' +
       '<div class="what"><span class="title">' + esc(e.title) + '</span>' +
       '<div class="sub"><span>' + esc(v.name) + ', ' + esc(c.name) + '</span></div>' +
       '<div class="sub2">' + (names ? '<span>' + esc(names) + '</span>' : '') + '<span>' + rel(e) + '</span></div></div>' +
@@ -271,7 +275,7 @@
     const c = city(e), v = venue(e), G = gen(e), names = lineupNames(e, 4), gt = genreText(e);
     const price = e.free ? 'Free' : e.priceMax ? (e.priceMin && e.priceMin !== e.priceMax ? money(e.priceMin, e.cur) + '+' : money(e.priceMax, e.cur)) : '';
     return '<li class="erow lrow" data-ev="' + esc(e.id) + '" tabindex="0" role="button">' +
-      '<div class="when"><b>' + tTime(e.start, c.tz) + '</b><span>' + tDay(e.start, c.tz) + '</span></div>' +
+      '<div class="when"><b>' + eTime(e, e.start, c.tz) + '</b><span>' + tDay(e.start, c.tz) + '</span></div>' +
       '<div class="what"><span class="title">' + esc(e.title) + '</span>' +
       '<div class="sub"><span>' + esc(v.name) + ', ' + esc(c.name) + '</span></div>' +
       (names ? '<div class="sub2 lineup"><span>' + esc(names) + '</span></div>' : '') +
@@ -313,12 +317,12 @@
       meta('listings', ''); return;
     }
     if (!list.length) {
-      body('listings').innerHTML = card + (card ? '' : areaBar()) + '<p class="fine">No listings ' + (S.label ? 'for ' + esc(S.label.name) + ' ' : '') + WIN_LABEL[S.win] + (D.L.area && !card ? ' in this area' : '') + (S.genres.size ? ' for this genre filter' : '') + '. Try a longer time window' + (D.L.area && !card ? ' or zoom out' : '') + '.' +
+      body('listings').innerHTML = card + (card ? '' : areaBar()) + stripHtml() + '<p class="fine">No listings ' + (S.label ? 'for ' + esc(S.label.name) + ' ' : '') + WIN_LABEL[S.win] + (D.L.area && !card ? ' in this area' : '') + (S.genres.size ? ' for this genre filter' : '') + '. Try a longer time window' + (D.L.area && !card ? ' or zoom out' : '') + '.' +
         (S.label ? ' Past nights may be in the <a href="' + esc(S.label.kind === 'venue' ? venueArchiveUrl(S.label.venue) : archiveLabelUrl(S.label.name)) + '" style="color:inherit">archive</a>.' : '') + '</p>';
       meta('listings', ''); return;
     }
     const n = S.listAll ? list.length : Math.min(list.length, 120);
-    let html = card + (S.mode === 'narrow' || card ? '' : areaBar()) + '<div class="brief">' + listingsBrief(list) + '</div>', night = '';
+    let html = card + (S.mode === 'narrow' || card ? '' : areaBar()) + stripHtml() + '<div class="brief">' + listingsBrief(list) + (S.ds.source !== 'demo' ? ' <button type="button" class="linkish" data-act="csv">Copy as CSV</button>' : '') + '</div>', night = '';
     list.slice(0, n).forEach(e => {
       const c = city(e), k = nightKey(e.start, c.tz);
       if (k !== night) { html += (night ? '</ol>' : '') + '<h3 class="nighthead">' + esc(nightLabel(e.start, c.tz)) + '</h3><ol class="rows">'; night = k; }
@@ -333,8 +337,8 @@
     const t = S.now, live = D.L.live, ds = S.ds, area = D.L.area, here = area ? ' in this area' : '';
     const gl = S.genres.size ? ' ' + Array.from(S.genres).map(g => RM.GENRE[g].name.toLowerCase()).join(' and ') : '';
     if (!live.length) {
-      const next = D.L.events.filter(e => e.start > t && RM.inGenres(e, S.genres))[0];
-      return 'No' + gl + ' parties are live' + here + ' right now.' + (next ? ' Next doors: <b>' + esc(next.title) + '</b> in ' + esc(city(next).name) + ' at ' + tTime(next.start, city(next).tz) + ' local time.' : '');
+      const next = D.L.events.filter(e => e.start > t && !e.tba && RM.inGenres(e, S.genres))[0];
+      return 'No' + gl + ' parties are live' + here + ' right now.' + (next ? ' Next doors: <b>' + esc(next.title) + '</b> in ' + esc(city(next).name) + ' at ' + eTime(next, next.start, city(next).tz) + ' local time.' : '');
     }
     const regions = RM.regionCounts(live, ds), top = regions[0];
     const cities = RM.cityCounts(area ? live : live.filter(e => ds.cityById[e.cityId].region === top.id)).slice(0, 2).map(x => esc(ds.cityById[x.id].name) + ' (' + x.n + ')');
@@ -392,7 +396,7 @@
       case 'doors': return 'Doors open: ' + e.title;
       case 'stream': return 'Livestream running from ' + e.title;
       case 'moved': return e.title + ' moved to ' + v.name;
-      case 'extended': return e.title + ' extended until ' + tTime(e.end, c.tz);
+      case 'extended': return e.title + ' extended until ' + eTime(e, e.end, c.tz);
     }
     return e.title;
   }
@@ -570,7 +574,7 @@
     const soon = S.ds.events.filter(e => e.streamed && e.start > t && e.start < t + DAY && RM.inGenres(e, S.genres)).slice(0, 12);
     const row = (e, isLive) => {
       const c = city(e);
-      return '<li class="erow" data-ev="' + esc(e.id) + '" tabindex="0" role="button"><div class="when"><b>' + tTime(e.start, c.tz) + '</b><span>' + tDay(e.start, c.tz) + '</span></div>' +
+      return '<li class="erow" data-ev="' + esc(e.id) + '" tabindex="0" role="button"><div class="when"><b>' + eTime(e, e.start, c.tz) + '</b><span>' + tDay(e.start, c.tz) + '</span></div>' +
         '<div class="what"><span class="title">' + esc(e.title) + '</span><div class="sub"><span>' + esc(venue(e).name) + ', ' + esc(c.name) + '</span></div>' +
         '<div class="sub2"><span>' + esc(lineupNames(e, 2)) + '</span></div></div><div class="side">' + (isLive ? '<span class="st st-live"><i></i>Live</span><span class="viewers">' + fmtN(viewers(e)) + ' watching</span>' : '<span class="viewers">' + rel(e) + '</span>') + '</div></li>';
     };
@@ -654,10 +658,10 @@
 
   /* ---------- layout and tabs ---------- */
   function tabIdsFor(mode) {
-    if (mode === 'wide') return ['listings', 'venues', 'promoters', 'wire', 'genres', 'streams', 'sellouts', 'peakcon', 'surges'];
+    if (mode === 'wide') return ['listings', 'tours', 'venues', 'promoters', 'wire', 'genres', 'streams', 'sellouts', 'peakcon', 'surges'];
     // Phones: planning first, then what's on now.
-    if (mode === 'narrow') return ['listings', 'venues', 'promoters', 'live', 'streams', 'genres', 'wire', 'heat', 'sellouts', 'peakcon', 'surges'];
-    return ['live', 'listings', 'venues', 'promoters', 'wire', 'heat', 'genres', 'streams', 'sellouts', 'peakcon', 'surges'];
+    if (mode === 'narrow') return ['listings', 'tours', 'venues', 'promoters', 'live', 'streams', 'genres', 'wire', 'heat', 'sellouts', 'peakcon', 'surges'];
+    return ['live', 'listings', 'tours', 'venues', 'promoters', 'wire', 'heat', 'genres', 'streams', 'sellouts', 'peakcon', 'surges'];
   }
   function layout() {
     const w = window.innerWidth, h = window.innerHeight;
@@ -711,6 +715,7 @@
     $$('#win button').forEach(b => b.setAttribute('aria-checked', String(b.dataset.win === S.win)));
     const ws = $('#win-select'); if (ws && ws.value !== S.win) ws.value = S.win;
     if (S.label) renderLabelChip();
+    renderXFilters();
   }
   function renderHeader() {
     const pk = D.peak;
@@ -832,7 +837,10 @@
     if (pr.length) facts.push(['Presented by', pick(pr, 'promoter')]);
     // One link per platform, even when a platform listed the same night twice.
     const srcs = (e.sources && e.sources.length ? e.sources : (e.src ? [{ name: e.src }] : [])).filter((x, i, a) => a.findIndex(y => y.name === x.name) === i);
-    if (srcs.length) facts.push(['Listed on', srcs.map(x => x.url && !demo ? '<a href="' + esc(x.url) + '" target="_blank" rel="noopener" style="color:inherit">' + esc(x.name) + '</a>' : esc(x.name)).join(', ') + (demo ? ', demo' : '')]);
+    if (srcs.length) facts.push(['Listed on', srcs.map(x => x.url && !demo ? '<a href="' + esc(x.url) + '" target="_blank" rel="noopener" style="color:inherit">' + esc(x.name) + '</a>' : esc(x.name)).join(', ') + (demo ? ', demo' : '') +
+      (e.readOn && srcs.some(x => x.id === 'everystage') ? '<div class="fine">Venue calendar read ' + esc(readDay(e.readOn)) + (e.via ? ', via <a href="https://www.everystageinamerica.com" target="_blank" rel="noopener" style="color:inherit">' + esc(e.via) + '</a>' : '') + '</div>' : '')]);
+    if (!demo) facts.push(['Listen', listenLinks(e)]);
+    if (!demo && e.end > t) facts.push(['Calendar', '<a href="' + esc(gcalUrl(e)) + '" target="_blank" rel="noopener" style="color:inherit">Google Calendar</a>, <a href="' + esc(icsHref(e)) + '" download="' + esc(slugify(e.title).slice(0, 40) || 'event') + '.ics" style="color:inherit">Apple or Outlook (.ics)</a>']);
     const note = demo ? 'Demo event: the ticket link appears with live listings.'
       : ve && ve.osmPos ? 'This listing gives no map position, so the venue is placed where OpenStreetMap has it.'
         : v.approx ? 'This listing gives an address but no map position, so it is placed near the city center.'
@@ -841,8 +849,9 @@
       '<button class="dr-close" type="button" data-act="close" aria-label="Close event details">&times;</button>' +
       '<div class="dr-kicker"><i class="gdot" style="--c:' + G.color + '"></i><span>' + esc(G.name) + (e.sub && e.sub.toLowerCase() !== G.name.toLowerCase() ? ', ' + esc(e.sub) : '') + '</span>' + (G.bpm && G.bpm !== 'varies' ? '<span>' + G.bpm + ' BPM</span>' : '') + statusChip(e) + '</div>' +
       '<h2 id="dr-title">' + esc(e.title) + '</h2><p class="dr-venue">' + (ve ? '<button type="button" class="linkish" data-act="venue" data-vid="' + esc(v.id) + '" aria-label="' + esc('Venue: ' + v.name + '. Show its nights') + '">' + esc(v.name) + '</button>' : esc(v.name)) + ', ' + esc(c.name) + '</p></div>' +
-      '<div class="dr-when"><div class="big">' + tTime(e.start, c.tz) + '<small>to ' + tTime(e.end, c.tz) + ', ' + esc(c.name) + ' time</small></div>' +
-      '<p>' + tDate(e.start, c.tz).replace(/\.$/, '') + '. ' + when + '</p><p>Your time: ' + tDate(e.start) + ', ' + tTime(e.start) + '</p></div>' +
+      (e.tba ? '<div class="dr-when"><div class="big">Time TBA<small>' + esc(c.name) + '</small></div><p>' + tDate(e.start, c.tz).replace(/\.$/, '') + '. The venue\'s calendar gives the date but not the time yet.</p></div>'
+        : '<div class="dr-when"><div class="big">' + eTime(e, e.start, c.tz) + '<small>to ' + eTime(e, e.end, c.tz) + ', ' + esc(c.name) + ' time</small></div>' +
+      '<p>' + tDate(e.start, c.tz).replace(/\.$/, '') + '. ' + when + '</p><p>Your time: ' + tDate(e.start) + ', ' + tTime(e.start) + '</p></div>') +
       (sets ? '<section class="dr-sec"><h3>' + (timed ? 'Set times' : 'Lineup') + '</h3><ol class="sets' + (timed ? '' : ' untimed') + '">' + sets + '</ol></section>' : '') +
       '<section class="dr-sec"><h3>Tickets and listing</h3><dl class="facts">' + facts.map(f => '<div><dt>' + f[0] + '</dt><dd>' + f[1] + '</dd></div>').join('') + '</dl></section>' +
       (e.tags && e.tags.length ? '<section class="dr-sec"><h3>' + (demo ? 'Door and floor' : 'Tags') + '</h3><div class="tags">' + e.tags.map(x => '<span>' + esc(x) + '</span>').join('') + '</div></section>' : '') +
@@ -862,7 +871,7 @@
   async function shareEvent() {
     const e = S.ds.eventById[S.sel]; if (!e) return;
     const c = city(e), v = venue(e);
-    const text = e.title + ', ' + v.name + ', ' + c.name + ', ' + tDate(e.start, c.tz) + ' ' + tTime(e.start, c.tz);
+    const text = e.title + ', ' + v.name + ', ' + c.name + ', ' + tDate(e.start, c.tz) + ' ' + eTime(e, e.start, c.tz);
     try {
       await navigator.share({ title: e.title, text: text, url: e.url || location.origin + '/' });
       track('share_event', eventParams(e));
@@ -871,15 +880,243 @@
       copyDetails();
     }
   }
-  function ticketLabel(e) { return !e.src ? 'Get tickets' : e.src === 'Promoter submission' ? 'Promoter link' : 'Tickets on ' + e.src; }
+  function ticketLabel(e) { return !e.src ? 'Get tickets' : e.src === 'Venue website' ? 'Venue calendar' : e.src === 'Promoter submission' ? 'Promoter link' : 'Tickets on ' + e.src; }
   async function copyDetails() {
     const e = S.ds.eventById[S.sel]; if (!e) return;
     const c = city(e), v = venue(e);
-    const text = [e.title, v.name + ', ' + c.name, tDate(e.start, c.tz) + ', ' + tTime(e.start, c.tz) + ' to ' + tTime(e.end, c.tz) + ' local time', lineupNames(e, 12), priceText(e), e.url || ''].filter(Boolean).join('\n');
+    const text = [e.title, v.name + ', ' + c.name, tDate(e.start, c.tz) + ', ' + eTime(e, e.start, c.tz) + ' to ' + eTime(e, e.end, c.tz) + ' local time', lineupNames(e, 12), priceText(e), e.url || ''].filter(Boolean).join('\n');
     const note = $('#dr-note');
     try { await navigator.clipboard.writeText(text); note.textContent = 'Copied to your clipboard.'; }
     catch (err) { note.innerHTML = 'Copying is blocked here. Select the text below to copy it.<textarea readonly rows="5" style="width:100%;margin-top:8px;background:var(--void);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:8px">' + esc(text) + '</textarea>'; }
   }
+
+
+  /* ---------- per-show extras (Spotify, calendar, CSV), as on Every Stage in America ---------- */
+  const readDay = d => { const p = String(d).split('-'); return p.length === 3 ? F('UTC', { month: 'short', day: 'numeric' }).format(Date.UTC(+p[0], +p[1] - 1, +p[2])) : d; };
+  // Spotify: the artist page when the venue calendar's source knows it, else a search.
+  function listenLinks(e) {
+    const names = e.heads.concat(e.support).map(id => artist(id)).filter(a => a && !NOT_NAMES.test(a.name.trim())).map(a => a.name).slice(0, 3);
+    if (!names.length) names.push(e.title.split(': ')[0]);
+    return names.map(n => {
+      const id = e.spotify && e.spotify[n];
+      return '<a href="' + esc(id ? 'https://open.spotify.com/artist/' + id : 'https://open.spotify.com/search/' + encodeURIComponent(n)) + '" target="_blank" rel="noopener" style="color:inherit">' + esc(n) + '</a>';
+    }).join(', ') + ' <span class="fine">on Spotify</span>';
+  }
+  const calStamp = ms => new Date(ms).toISOString().replace(/[-:]|\.\d{3}/g, '');
+  // A Time TBA show goes in as an all-day entry on its date.
+  function calDates(e) {
+    if (!e.tba) return [calStamp(e.start), calStamp(e.end)];
+    const k = nightKey(e.start, city(e).tz), p = k.split('-'), next = new Date(Date.UTC(+p[0], +p[1] - 1, +p[2] + 1)).toISOString().slice(0, 10);
+    return [k.replace(/-/g, ''), next.replace(/-/g, '')];
+  }
+  function calText(e) { return [lineupNames(e, 12), e.tba ? 'Time TBA: check the venue.' : '', e.url || ''].filter(Boolean).join('\n'); }
+  function gcalUrl(e) {
+    const c = city(e), v = venue(e), d = calDates(e);
+    return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent(e.title + ' at ' + v.name) + '&dates=' + d[0] + '/' + d[1] +
+      '&location=' + encodeURIComponent(v.name + ', ' + c.name) + '&details=' + encodeURIComponent(calText(e));
+  }
+  function icsHref(e) {
+    const c = city(e), v = venue(e), d = calDates(e), q = x => String(x).replace(/[\\;,]/g, m => '\\' + m).replace(/\n/g, '\\n');
+    const dt = e.tba ? ['DTSTART;VALUE=DATE:' + d[0], 'DTEND;VALUE=DATE:' + d[1]] : ['DTSTART:' + d[0], 'DTEND:' + d[1]];
+    const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Rave Monitor//EN', 'BEGIN:VEVENT', 'UID:' + q(e.id) + '@ravemonitor.com', 'DTSTAMP:' + calStamp(Date.now())].concat(dt,
+      ['SUMMARY:' + q(e.title), 'LOCATION:' + q(v.name + ', ' + c.name), 'DESCRIPTION:' + q(calText(e)), e.url ? 'URL:' + e.url : '', 'END:VEVENT', 'END:VCALENDAR']).filter(Boolean);
+    return 'data:text/calendar;charset=utf-8,' + encodeURIComponent(lines.join('\r\n'));
+  }
+  // Copy as CSV: the listings shown, one row each.
+  async function copyCsv(btn) {
+    const q = x => { const t = String(x == null ? '' : x); return /^[=+\-@\t\r]/.test(t) ? "'" + t : /[",\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t; };
+    const rows = [['date', 'time', 'title', 'venue', 'city', 'lineup', 'genre', 'price', 'status', 'link'].join(',')].concat(listShown().map(e => {
+      const c = city(e);
+      return [nightKey(e.start, c.tz), e.tba ? 'TBA' : F(c.tz, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(e.start), e.title, venue(e).name, c.name, lineupNames(e, 24), gen(e).name, priceText(e), statusWord(e) || '', e.url || ''].map(q).join(',');
+    }));
+    let ok = true;
+    try { await navigator.clipboard.writeText(rows.join('\n')); } catch (err) { ok = false; }
+    btn.textContent = ok ? 'Copied ' + plural(rows.length - 1, 'row', 'rows') : 'Copying is blocked here';
+    setTimeout(() => { btn.textContent = 'Copy as CSV'; }, 2200);
+    track('copy_csv', { rows: rows.length - 1 });
+  }
+
+  /* ---------- venue facts: capacity, kind, opened and operator, from Every Stage in America's venue list ---------- */
+  const VF = { list: null, state: 'idle', cache: new Map() };
+  const vflat = s => norm(s).replace(/^the /, '').replace(/[^a-z0-9]/g, '');
+  async function loadVenueFacts() {
+    if (VF.state !== 'idle' || !S.ds || S.ds.source === 'demo') return;
+    VF.state = 'loading';
+    try {
+      const r = await fetch('venue-facts.json', { cache: 'no-store' });
+      if (r.ok) { const j = await r.json(); VF.list = (j.venues || []).filter(v => isFinite(v.lat) && isFinite(v.lon)); VF.at = j.generatedAt; }
+    } catch (err) { /* no facts: the cards go without */ }
+    VF.state = 'done'; VF.cache.clear();
+    if (VF.list && VF.list.length) refresh();
+  }
+  // The same place, named alike, within 600 m (spellings differ across platforms: 'smartbar', 'Smart Bar').
+  function factFor(name, lat, lon) {
+    if (!VF.list || !isFinite(lat) || !isFinite(lon)) return null;
+    const key = name + '|' + lat.toFixed(4) + '|' + lon.toFixed(4);
+    if (VF.cache.has(key)) return VF.cache.get(key);
+    const n = vflat(name); let best = null, bd = Infinity;
+    if (n.length > 2) for (const f of VF.list) {
+      if (Math.abs(f.lat - lat) > 0.01 || Math.abs(f.lon - lon) > 0.014) continue;
+      const fn = vflat(f.name);
+      if (!(fn === n || (fn.length > 3 && n.includes(fn)) || (n.length > 3 && fn.includes(n)))) continue;
+      const d = kmBetween(lat, lon, f.lat, f.lon);
+      if (d < 0.6 && d < bd) { bd = d; best = f; }
+    }
+    VF.cache.set(key, best);
+    return best;
+  }
+  const venueCap = v => { const f = v && factFor(v.name, v.lat, v.lon); return f && f.cap ? f.cap : 0; };
+  const VKIND = { club: 'Club', theater: 'Theater', hall: 'Concert hall', ballroom: 'Ballroom', arena: 'Arena', amph: 'Amphitheater', stadium: 'Stadium', bar: 'Bar', festival: 'Festival grounds' };
+  function factsHtml(x, full) {
+    const f = S.ds.source === 'demo' ? null : factFor(x.name, x.lat, x.lon);
+    const contact = window.RM_CONTACT && S.ds.source !== 'demo';
+    let html = '';
+    if (f) {
+      const rows = [];
+      if (f.cap) rows.push(['Capacity', 'About ' + fmtN(f.cap)]);
+      if (f.type) rows.push(['Kind', VKIND[f.type] || f.type]);
+      if (f.year) rows.push(['Opened', String(f.year)]);
+      if (f.operator) rows.push(['Run by', esc(f.operator)]);
+      if (f.status) rows.push(['Status', esc(f.status === 'planned' ? 'Planned' : f.status) + (f.opens ? ', opens ' + esc(f.opens) : '')]);
+      if (f.readOn && full) rows.push(['Calendar read', esc(readDay(f.readOn)) + (f.cal ? ' · <a href="' + esc(f.cal) + '" target="_blank" rel="noopener nofollow" style="color:inherit">Venue calendar</a>' : '')]);
+      if (rows.length) html += '<dl class="vc-stats vc-facts">' + rows.map(r => '<div><dt>' + r[0] + '</dt><dd>' + r[1] + '</dd></div>').join('') + '</dl>';
+    }
+    if (full && (f || contact)) html += '<p class="fine">' + (f ? 'Venue facts from <a href="https://www.everystageinamerica.com" target="_blank" rel="noopener" style="color:inherit">Every Stage in America</a>. ' : '') +
+      (contact ? '<a href="' + window.RM_CONTACT + '?topic=venue-correction&amp;about=' + encodeURIComponent(x.name + ', ' + x.city.name) + '" style="color:inherit">Suggest a correction</a> · <a href="' + window.RM_CONTACT + '?topic=venue-add&amp;about=' + encodeURIComponent(x.city.name) + '" style="color:inherit">Add a venue</a>' : '') + '</p>';
+    return html;
+  }
+
+  /* ---------- more filters: distance, venue size and one night, like Every Stage in America ---------- */
+  const MI = 1.609344;
+  const SIZES = [['', 'Any size'], ['s', 'Under 500', 1, 499], ['m', '500 to 1,000', 500, 999], ['l', '1,000 to 2,000', 1000, 1999], ['xl', '2,000 to 4,000', 2000, 3999], ['xxl', '4,000 and up', 4000, Infinity]];
+  const DISTS = [0, 5, 10, 25, 50];
+  function distCenter() {
+    if (S.me) return { lat: S.me.lat, lon: S.me.lon, name: 'you' };
+    const c = S.distCity && S.ds.cityById[S.distCity];
+    return c ? { lat: c.lat, lon: c.lon, name: c.name } : null;
+  }
+  function passX(e) {
+    if (S.size) {
+      const b = SIZES.find(z => z[0] === S.size), cap = venueCap(venue(e));
+      if (!b || !cap || cap < b[2] || cap > b[3]) return false;
+    }
+    if (S.dist) {
+      const c = distCenter(), v = venue(e);
+      if (c && kmBetween(c.lat, c.lon, v.lat, v.lon) > S.dist * MI) return false;
+    }
+    return true;
+  }
+  const passDay = e => !S.day || nightKey(e.start, city(e).tz) === S.day;
+  function setDist(mi) {
+    S.dist = +mi || 0;
+    if (S.dist && !S.me) {
+      // Around the city nearest the map's center, or the busiest one.
+      const mid = MapView.center();
+      const near = mid ? S.ds.cities.filter(c => isFinite(c.lat)).map(c => ({ c: c, d: kmBetween(mid[1], mid[0], c.lat, c.lon) })).sort((a, b) => a.d - b.d)[0] : null;
+      const busy = RM.cityCounts(D.win)[0];
+      S.distCity = near && near.d < 150 ? near.c.id : busy ? busy.id : null;
+    }
+    refresh();
+    const c = distCenter();
+    if (S.dist && c && S.distCity && !S.me) MapView.flyToCity(S.ds.cityById[S.distCity]);
+    track('set_filter', { filter: 'distance', value: String(S.dist) });
+  }
+  function setSize(id) { S.size = id || ''; refresh(); track('set_filter', { filter: 'venue_size', value: S.size || 'any' }); }
+  function setDay(k) { if (S.play) stopPlay(); S.day = k || ''; refresh(); }
+  function renderXFilters() {
+    const ds = $('#dist-select'), c = distCenter();
+    if (ds) {
+      ds.innerHTML = DISTS.map(d => '<option value="' + d + '">' + (d ? 'Within ' + d + ' mi' + (S.dist === d && c ? ' of ' + esc(c.name) : '') : 'Any distance') + '</option>').join('');
+      ds.value = String(S.dist || 0);
+    }
+    const ss = $('#size-select');
+    if (ss) { if (!ss.options.length) ss.innerHTML = SIZES.map(z => '<option value="' + z[0] + '">' + (z[0] ? 'Venue ' + z[1].replace(/^U/, 'u') : 'Any venue size') + '</option>').join(''); ss.value = S.size || ''; }
+    const pb = $('#play-btn');
+    if (pb) { pb.setAttribute('aria-pressed', String(!!S.play)); pb.textContent = S.play ? 'Stop' : 'Play week'; }
+  }
+  // The nights in the window (before a one-night pick), each with its count.
+  function nightStrip() {
+    const by = new Map();
+    D.L.winAll.forEach(e => { const c = city(e), k = nightKey(e.start, c.tz); const x = by.get(k) || { k: k, n: 0, ms: e.start, tz: c.tz }; x.n++; by.set(k, x); });
+    return Array.from(by.values()).sort((a, b) => a.k < b.k ? -1 : 1).slice(0, 31);
+  }
+  function stripHtml() {
+    const nights = nightStrip();
+    if (nights.length < 2 && !S.day) return '';
+    const today = nightKey(S.now, null), label = x => x.k === today ? 'Tonight' : F(x.tz, { weekday: 'short', day: 'numeric' }).format(x.ms - NIGHT_SHIFT);
+    return '<div class="nightstrip" role="group" aria-label="Nights"><button type="button" class="nchip" data-act="day" data-day="" aria-pressed="' + !S.day + '"><b>All</b><span>dates</span></button>' +
+      nights.map(x => '<button type="button" class="nchip" data-act="day" data-day="' + x.k + '" aria-pressed="' + (S.day === x.k) + '"><b>' + esc(label(x)) + '</b><span>' + plural(x.n, 'show', 'shows') + '</span></button>').join('') + '</div>';
+  }
+  // Play week: the map and lists step through the next seven nights, one at a time.
+  function playWeek() {
+    if (S.play) return stopPlay();
+    if (S.win === 'live' || S.win === '24h' || S.win === 'weekend') S.win = '7d';
+    S.day = ''; derive();
+    const keys = nightStrip().slice(0, 7).map(x => x.k);
+    if (!keys.length) { refresh(); return; }
+    let i = 0;
+    const step = () => {
+      if (i >= keys.length) { stopPlay(); return; }
+      S.day = keys[i++]; refresh();
+      S.play = setTimeout(step, reduceMotion ? 2600 : 1700);
+    };
+    S.play = -1; step();
+    track('play_week', {});
+  }
+  function stopPlay() { if (S.play && S.play !== -1) clearTimeout(S.play); S.play = null; S.day = ''; refresh(); }
+  // Surprise me: a random listing from what the filters show.
+  function surprise() {
+    const pool = D.win.filter(e => e.end > S.now);
+    if (!pool.length) return;
+    const e = pool[Math.floor(Math.random() * pool.length)];
+    MapView.flyToEvent(e); openEvent(e.id);
+    track('surprise_me', eventParams(e));
+  }
+
+  /* ---------- tours: artists with dates in more than one city ---------- */
+  function tourIndex() {
+    const t = S.now, by = new Map();
+    S.ds.events.forEach(e => {
+      if (e.end <= t || !RM.inGenres(e, S.genres)) return; // tours cross cities, so the distance and size filters don't apply
+      new Set(e.heads.concat(e.support)).forEach(id => { const a = artist(id); if (!a || NOT_NAMES.test(a.name.trim()) || a.name.length < 2) return; if (!by.has(id)) by.set(id, []); by.get(id).push(e); });
+    });
+    const out = [];
+    by.forEach((list, id) => {
+      list.sort((a, b) => a.start - b.start);
+      const chain = []; list.forEach(e => { if (chain[chain.length - 1] !== e.cityId) chain.push(e.cityId); });
+      const nc = new Set(list.map(e => e.cityId)).size;
+      if (list.length >= 2 && nc >= 2) out.push({ id: id, a: artist(id), list: list, chain: chain, nc: nc, months: new Set(list.map(e => nightKey(e.start, city(e).tz).slice(0, 7))) });
+    });
+    return out;
+  }
+  function renderTours() {
+    const sort = S.tourSort || 'n', month = S.tourMonth || '';
+    let list = tourIndex();
+    const months = Array.from(new Set(list.flatMap(x => Array.from(x.months)))).sort().slice(0, 4);
+    if (month) list = list.filter(x => x.months.has(month));
+    list.sort(sort === 'soon' ? (a, b) => a.list[0].start - b.list[0].start : sort === 'cities' ? (a, b) => b.nc - a.nc || b.list.length - a.list.length : sort === 'az' ? (a, b) => a.a.name.localeCompare(b.a.name) : (a, b) => b.list.length - a.list.length || b.nc - a.nc);
+    const seg = (act, cur, opts) => '<div class="seg" role="radiogroup">' + opts.map(o => '<button type="button" role="radio" data-act="' + act + '" data-v="' + o[0] + '" aria-checked="' + (cur === o[0]) + '">' + o[1] + '</button>').join('') + '</div>';
+    const mName = m => F('UTC', { month: 'short' }).format(Date.UTC(+m.slice(0, 4), +m.slice(5, 7) - 1, 15));
+    let html = '<div class="crewbar tourbar">' + seg('tour-sort', sort, [['n', 'Most dates'], ['soon', 'Soonest'], ['cities', 'Most cities'], ['az', 'A to Z']]) +
+      (months.length > 1 ? seg('tour-month', month, [['', 'Any month']].concat(months.map(m => [m, mName(m)]))) : '') + '</div>';
+    html += '<div class="brief"><b>' + plural(list.length, 'tour', 'tours') + '</b>: artists with upcoming dates in more than one city' + (S.genres.size ? ', for this genre filter' : '') + '. Select one to see its route on the map.</div>';
+    const n = S.tourAll ? list.length : Math.min(list.length, 60);
+    html += '<ol class="rows">' + list.slice(0, n).map(x => {
+      const first = x.list[0], last = x.list[x.list.length - 1], fc = city(first);
+      return '<li class="vrow tour' + (S.route === x.id ? ' sel' : '') + '" data-act="route" data-artist="' + esc(x.id) + '" tabindex="0" role="button" aria-label="' + esc(x.a.name + ': ' + x.list.length + ' dates. Show the route on the map') + '">' +
+        '<div class="what"><span class="title">' + esc(x.a.name) + '</span>' +
+        '<div class="sub"><span>' + esc(x.chain.slice(0, 5).map(id => S.ds.cityById[id].name).join(' → ') + (x.chain.length > 5 ? ' → …' : '')) + '</span></div>' +
+        '<div class="sub2">' + esc(tDate(first.start, fc.tz)) + (last !== first ? ' to ' + esc(tDate(last.start, city(last).tz)) : '') + '</div></div>' +
+        '<div class="vside"><b>' + fmtN(x.list.length) + '</b><span class="fine">' + plural(x.nc, 'city', 'cities') + '</span></div></li>';
+    }).join('') + '</ol>';
+    if (list.length > n) html += '<button class="more" type="button" data-act="tour-all">Show all ' + fmtN(list.length) + '</button>';
+    if (!list.length) html += '<p class="fine">No artist has dates in more than one city' + (month ? ' that month' : '') + ' in the listings right now.</p>';
+    html += '<p class="fine">Tours come from the listings: every act billed in two or more cities from now on. Lineups are as listed, so a common name can join two different people.</p>';
+    body('tours').innerHTML = html;
+    meta('tours', fmtN(list.length));
+  }
+  // What the listings panel shows, for Copy as CSV.
+  function listShown() { return D.L.win.slice().sort((a, b) => a.start - b.start); }
 
   /* ---------- route (an artist's upcoming dates) ---------- */
   function setRoute(aid) {
@@ -1188,7 +1425,7 @@
   function venueWindow(dir) {
     const t = S.now, out = new Map(), lab = S.label && S.label.kind !== 'venue';
     S.ds.events.forEach(e => {
-      if (!RM.inWindow(e, S.ds, t, S.win) || !RM.inGenres(e, S.genres) || (lab && !hasLabel(e))) return;
+      if (!RM.inWindow(e, S.ds, t, S.win) || !RM.inGenres(e, S.genres) || !passX(e) || !passDay(e) || (lab && !hasLabel(e))) return;
       const x = dir.byVenue[e.venueId]; if (!x) return;
       let w = out.get(x.id);
       if (!w) out.set(x.id, w = { nights: new Set(), evs: [] });
@@ -1209,11 +1446,11 @@
         '<div class="vside"><b class="none">–</b><span class="vbar" aria-hidden="true"></span></div></li>';
     }
     const c = x.city, k = w ? w.nights.size : 0, next = nextOf(x, w);
-    const line = next ? 'Next: ' + (RM.isLive(next, S.now) ? 'live now' : tDay(next.start, c.tz) + ' ' + tTime(next.start, c.tz)) + ' · ' + (lineupNames(next, 2) || next.title)
+    const line = next ? 'Next: ' + (RM.isLive(next, S.now) ? 'live now' : tDay(next.start, c.tz) + ' ' + eTime(next, next.start, c.tz)) + ' · ' + (lineupNames(next, 2) || next.title)
       : x.last ? 'Last listed ' + fmtNight(x.last) : '';
     return '<li class="vrow' + (k ? '' : ' quiet') + '" data-venue="' + esc(x.id) + '" tabindex="0" role="button">' +
       '<div class="what"><span class="title">' + esc(x.name) + '</span>' +
-      '<div class="sub"><span>' + esc(c.name) + '</span>' + (x.concert ? '<span class="vtag">Concert venue</span>' : '') + '</div>' +
+      '<div class="sub"><span>' + esc(c.name) + '</span>' + (x.concert ? '<span class="vtag">Concert venue</span>' : '') + (venueCap(x) ? '<span>≈' + fmtN(venueCap(x)) + ' capacity</span>' : '') + '</div>' +
       (line ? '<div class="sub2">' + esc(line) + '</div>' : '') + '</div>' +
       '<div class="vside"><b' + (k ? '' : ' class="none"') + '>' + (k ? fmtN(k) : '0') + '</b>' + genreBar(x.genres) + '</div></li>';
   }
@@ -1231,7 +1468,7 @@
     return '<div class="vcard"><div class="vc-head"><div><h3>' + esc(x.name) + '</h3><p>' + esc(c.name) + (addr ? ' · ' + esc(addr) : '') + '</p></div>' +
       (x.concert ? '<span class="vtag">Concert venue</span>' : x.osmOnly && x.osm.kind === 1 ? '<span class="vtag">Music venue</span>' : '') + '</div>' +
       (sh.length ? genreBar(x.genres, 'big') + '<p class="vc-mix">' + sh.slice(0, 4).map(s => '<span class="gtag" style="--c:' + RM.GENRE[s.id].color + '">' + esc(RM.GENRE[s.id].name) + ' ' + Math.round(s.p * 100) + '%</span>').join('') + '</p>' : '') +
-      stats + reg +
+      stats + factsHtml(x, full) + reg +
       '<div class="vc-actions">' + followBtn('venue', venueFollowKey(x), x.name, x.cityId) +
       (web ? '<a class="btn" href="' + esc(web) + '" target="_blank" rel="noopener nofollow">Website</a>' : '') +
       (demo ? '' : '<a class="btn" href="https://www.google.com/maps/search/?api=1&amp;query=' + encodeURIComponent(q) + '" target="_blank" rel="noopener">Directions</a>' +
@@ -1386,7 +1623,7 @@
   function crewWindow(kind, areaOnly) {
     const t = S.now, out = new Map();
     S.ds.events.forEach(e => {
-      if (!RM.inWindow(e, S.ds, t, S.win) || !RM.inGenres(e, S.genres) || (areaOnly && !S.area.has(e.venueId))) return;
+      if (!RM.inWindow(e, S.ds, t, S.win) || !RM.inGenres(e, S.genres) || !passX(e) || !passDay(e) || (areaOnly && !S.area.has(e.venueId))) return;
       (kind === 'label' ? e.labels : e.promoters || []).forEach(n => {
         const k = lkey(n); let w = out.get(k);
         if (!w) out.set(k, w = { nights: new Set(), evs: [] });
@@ -1402,7 +1639,7 @@
   function crewRow(x, w) {
     const k = w ? w.nights.size : 0, evs = (w && w.evs.length ? w.evs : x.evs.filter(e => e.end > S.now)).slice().sort((a, b) => a.start - b.start), next = evs[0];
     const where = cityList(x.cities, 2) || (x.home ? x.home.name : '');
-    const line = next ? 'Next: ' + (RM.isLive(next, S.now) ? 'live now' : tDay(next.start, city(next).tz) + ' ' + tTime(next.start, city(next).tz)) + ' · ' + venue(next).name + ', ' + city(next).name
+    const line = next ? 'Next: ' + (RM.isLive(next, S.now) ? 'live now' : tDay(next.start, city(next).tz) + ' ' + eTime(next, next.start, city(next).tz)) + ' · ' + venue(next).name + ', ' + city(next).name
       : x.last ? 'Last night listed ' + fmtNight(x.last) : x.cur ? 'No nights listed yet' : '';
     const tag = x.cur && x.cur.kind ? x.cur.kind : x.kind === 'label' ? '' : '';
     return '<li class="vrow' + (k ? '' : ' quiet') + '" data-crew="' + esc(x.key) + '" data-kind="' + x.kind + '" tabindex="0" role="button">' +
@@ -2472,7 +2709,7 @@
             const e = vl.next;
             if (ppd < ST.detailPpd || !e) return;
             const c = city(e), who = lineupNames(e, 2) || e.title;
-            let line = (RM.isLive(e, t) ? 'Now' : tDay(e.start, c.tz) + ' ' + tTime(e.start, c.tz)) + ' · ' + who;
+            let line = (RM.isLive(e, t) ? 'Now' : tDay(e.start, c.tz) + ' ' + eTime(e, e.start, c.tz)) + ' · ' + who;
             if (line.length > 46) line = line.slice(0, 45) + '…';
             put(line + (vl.n > 1 ? '  +' + (vl.n - 1) : ''), vl.x + vl.R + 5, vl.y + 17, gen(e).color, '500 10.5px ' + FONT);
           });
@@ -2535,7 +2772,7 @@
         html = '<b>' + esc(x.name) + '</b>' + esc(x.city.name) + (x.osm && x.osm.kind === 1 ? ', music venue' : '') +
           '<div class="tline">No listings yet</div><div class="tline">' + (x.osmOnly ? 'From OpenStreetMap · select to see it' : 'Select to see it') + '</div>';
       } else if (h.kind === 'venue') {
-        const x = h.ve, k = new Set(x.evs.filter(e => RM.inWindow(e, S.ds, S.now, S.win) && RM.inGenres(e, S.genres)).map(e => nightKey(e.start, x.city.tz))).size;
+        const x = h.ve, k = new Set(x.evs.filter(e => RM.inWindow(e, S.ds, S.now, S.win) && RM.inGenres(e, S.genres) && passX(e) && passDay(e)).map(e => nightKey(e.start, x.city.tz))).size;
         html = '<b>' + esc(x.name) + '</b>' + esc(x.city.name) + (x.concert ? ', concert venue' : '') +
           '<div class="tline">' + (k ? plural(k, 'night', 'nights') + ' ' + WIN_LABEL[S.win] : 'Nothing ' + WIN_LABEL[S.win]) + '</div>' +
           (x.nights ? '<div class="tline">' + (x.main ? '<i class="gdot" style="--c:' + RM.GENRE[x.main].color + '"></i>' : '') + plural(x.nights, 'night', 'nights') + ' listed' + (x.main ? ', mostly ' + esc(RM.GENRE[x.main].name.toLowerCase()) : '') + '</div>' : '') +
@@ -2543,7 +2780,7 @@
       } else {
         const e = h.e, c = city(e), v = venue(e), G = gen(e);
         html = '<b>' + esc(e.title) + '</b>' + esc(v.name) + ', ' + esc(c.name) +
-          '<div class="tline">' + tDay(e.start, c.tz) + ' ' + tTime(e.start, c.tz) + ' to ' + tTime(e.end, c.tz) + ' local</div>' +
+          '<div class="tline">' + tDay(e.start, c.tz) + ' ' + eTime(e, e.start, c.tz) + ' to ' + eTime(e, e.end, c.tz) + ' local</div>' +
           '<div class="tline"><i class="gdot" style="--c:' + G.color + '"></i>' + esc(G.name) + ', ' + esc(e.sub) + '</div><div class="tline">' + statusChip(e) + '</div>';
       }
       tip.innerHTML = html; tip.hidden = false;
@@ -2608,7 +2845,8 @@
         labels: x.labels || [], promoters: x.promoters || [],
         url: x.sources && x.sources[0] && x.sources[0].url, sources: x.sources || [], src: x.sources && x.sources[0] && x.sources[0].name,
         extStatus: x.status || 'unknown', soldOutAt: x.status === 'soldout' ? start - DAY : null, finalAt: null, popularity: pop,
-        ldow: lp.dow, lh: lp.h, seed: hashSeed(x.id)
+        ldow: lp.dow, lh: lp.h, seed: hashSeed(x.id),
+        tba: !!x.timeTBA, readOn: x.readOn || '', via: x.via || '', spotify: x.spotify || null
       };
       if (x.sets && x.sets.length) {
         const timed = x.sets.map(st => ({ who: st.name, start: Date.parse(st.start) })).filter(st => isFinite(st.start)).sort((p, q) => p.start - q.start);
@@ -2698,6 +2936,11 @@
       if (a === 'crew-more') return crewDetails();
       if (a === 'live-all') { S.liveAll = true; renderLive(); return; }
       if (a === 'list-all') { S.listAll = true; renderListings(); return; }
+      if (a === 'day') return setDay(act.dataset.day);
+      if (a === 'csv') return copyCsv(act);
+      if (a === 'tour-sort') { S.tourSort = act.dataset.v; S.tourAll = false; renderTours(); return; }
+      if (a === 'tour-month') { S.tourMonth = act.dataset.v; S.tourAll = false; renderTours(); return; }
+      if (a === 'tour-all') { S.tourAll = true; renderTours(); return; }
       if (a === 'privacy-settings') { ev.preventDefault(); privacySettings(); return; }
       if (a === 'about') { ev.preventDefault(); openAbout(); return; }
       if (a === 'updates') { ev.preventDefault(); openUpdates(); return; }
@@ -2749,6 +2992,10 @@
     });
     $('#win').addEventListener('click', ev => { const b = ev.target.closest('button[data-win]'); if (b) { track('set_filter', { filter: 'time', value: b.dataset.win }); setWindow(b.dataset.win); } });
     $('#win-select').addEventListener('change', ev => { track('set_filter', { filter: 'time', value: ev.target.value }); setWindow(ev.target.value); });
+    $('#dist-select').addEventListener('change', ev => setDist(ev.target.value));
+    $('#size-select').addEventListener('change', ev => setSize(ev.target.value));
+    $('#surprise-btn').addEventListener('click', surprise);
+    $('#play-btn').addEventListener('click', playWeek);
     // Phones: the map key folds away.
     $('#lg-toggle').addEventListener('click', () => { const lg = $('#legend'), open = !lg.classList.contains('open'); lg.classList.toggle('open', open); $('#lg-toggle').setAttribute('aria-expanded', String(open)); $('#lg-toggle').textContent = open ? 'Hide key' : 'Key'; });
     // Phones: a Map button appears once the map has scrolled out of view.
@@ -3013,6 +3260,7 @@
     renderAll();
     MapView.init();
     startNear();
+    loadVenueFacts();
     updateClock();
     setInterval(updateClock, 10000);
     setInterval(() => { S.now = Date.now(); derive(); renderAll(); MapView.changed(true); }, 30000);

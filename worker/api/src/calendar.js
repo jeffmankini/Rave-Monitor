@@ -35,9 +35,18 @@ export async function calendarEvents(env, user, now = Date.now()) {
   for (const n of alerts.results) {
     const d = parse(n.data, {}), start = Date.parse(d.start), end = Date.parse(d.end);
     if (!d.id || out.has(d.id) || !Number.isFinite(start) || start < now - DAY) continue;
-    out.set(d.id, { id: d.id, title: d.title, start, end: Number.isFinite(end) && end > start ? end : start + 4 * HOUR, where: [d.venue, d.cityName].filter(Boolean).join(', '), url: d.url, note: n.body || '' });
+    out.set(d.id, { id: d.id, title: d.title, start, end: Number.isFinite(end) && end > start ? end : start + 4 * HOUR, tba: !!d.tba, tz: d.tz, where: [d.venue, d.cityName].filter(Boolean).join(', '), url: d.url, note: n.body || '' });
   }
   return [...out.values()].sort((a, b) => a.start - b.start);
+}
+
+// A Time TBA show (a venue calendar with the date only) is an all-day entry on its local date.
+function dates(e) {
+  if (!e.tba) return ['DTSTART:' + stamp(e.start), 'DTEND:' + stamp(e.end)];
+  let day;
+  try { day = new Intl.DateTimeFormat('en-CA', { timeZone: e.tz || 'UTC', year: 'numeric', month: '2-digit', day: '2-digit' }).format(e.start); } catch (err) { day = new Date(e.start).toISOString().slice(0, 10); }
+  const next = new Date(Date.parse(day + 'T12:00:00Z') + DAY).toISOString().slice(0, 10);
+  return ['DTSTART;VALUE=DATE:' + day.replace(/-/g, ''), 'DTEND;VALUE=DATE:' + next.replace(/-/g, '')];
 }
 
 export function icsFile(events, { siteUrl = 'https://ravemonitor.com', now = Date.now() } = {}) {
@@ -45,7 +54,7 @@ export function icsFile(events, { siteUrl = 'https://ravemonitor.com', now = Dat
     'X-WR-CALNAME:Rave Monitor', 'X-WR-CALDESC:Your saved shows and new shows from who you follow, from Rave Monitor', 'REFRESH-INTERVAL;VALUE=DURATION:PT3H', 'X-PUBLISHED-TTL:PT3H'];
   for (const e of events) {
     const page = siteUrl + '/?event=' + encodeURIComponent(e.id);
-    lines.push('BEGIN:VEVENT', 'UID:' + text(e.id) + '@ravemonitor.com', 'DTSTAMP:' + stamp(now), 'DTSTART:' + stamp(e.start), 'DTEND:' + stamp(e.end),
+    lines.push('BEGIN:VEVENT', 'UID:' + text(e.id) + '@ravemonitor.com', 'DTSTAMP:' + stamp(now), ...dates(e),
       'SUMMARY:' + text(e.title), ...(e.where ? ['LOCATION:' + text(e.where)] : []), 'URL:' + text(page),
       'DESCRIPTION:' + text([e.note, 'On Rave Monitor: ' + page, e.url ? 'Listing: ' + e.url : ''].filter(Boolean).join('\n')), 'END:VEVENT');
   }

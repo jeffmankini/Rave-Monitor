@@ -76,6 +76,8 @@ footer a { color: var(--ink-2); }
         <option>General</option>
         <option value="Fix or remove a listing">Fix or remove a listing</option>
         <option value="Suggest a city or source">Suggest a city or source</option>
+        <option value="Suggest a venue correction">Suggest a venue correction</option>
+        <option value="Add a venue">Add a venue</option>
         <option value="Press or partnership">Press or partnership</option>
       </select>
     </label>
@@ -102,9 +104,11 @@ footer a { color: var(--ink-2); }
 
   // Links can open the form ready to go: /contact/?topic=listing&about=Night%20name
   var p = new URLSearchParams(location.search);
-  var topics = { listing: 'Fix or remove a listing', city: 'Suggest a city or source', press: 'Press or partnership' };
+  var topics = { listing: 'Fix or remove a listing', city: 'Suggest a city or source', press: 'Press or partnership', 'venue-correction': 'Suggest a venue correction', 'venue-add': 'Add a venue' };
   if (topics[p.get('topic')]) form.topic.value = topics[p.get('topic')];
-  if (p.get('about')) form.message.value = 'About: ' + p.get('about').slice(0, 300) + '\n\n';
+  // Venue forms start with what helps most: what to fix, or the new venue's details.
+  var starts = { 'venue-correction': 'What should change (name, address, capacity, website, closed):\n', 'venue-add': 'Venue name:\nAddress:\nWebsite or calendar link:\nCapacity (roughly):\nWhat it books:\n' };
+  if (p.get('about')) form.message.value = 'About: ' + p.get('about').slice(0, 300) + '\n\n' + (starts[p.get('topic')] || '');
 
   var ERRORS = {
     invalid_email: 'That email address doesn\'t look right.',

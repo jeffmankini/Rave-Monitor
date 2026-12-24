@@ -71,7 +71,7 @@ const contactEndpoint = process.env.CONTACT_ENDPOINT || site.contactEndpoint || 
 const turnstileKey = process.env.TURNSTILE_SITE_KEY || site.turnstileSiteKey || '';
 const contact = !!(contactEndpoint && turnstileKey);
 // What's new is in every footer; on the map page it opens as a panel (data-act), as About does.
-const footerRest = ['<a href="/archive/">Archive</a>'].concat(contact ? ['<a href="/contact/">Contact</a>'] : [], legal.pages.map(p => `<a href="/${p.slug}/">${escHtml(p.footer || p.short || p.title)}</a>`), consent ? [PSL(true)] : []);
+const footerRest = ['<a href="/archive/">Archive</a>', '<a href="/scene/">The scene</a>'].concat(contact ? ['<a href="/contact/">Contact</a>'] : [], legal.pages.map(p => `<a href="/${p.slug}/">${escHtml(p.footer || p.short || p.title)}</a>`), consent ? [PSL(true)] : []);
 const footerLinks = ['<a href="/updates/">What\'s new</a>'].concat(footerRest).join(' · ');
 const mapFooterLinks = ['<a href="#about" data-act="about">About</a>', '<a href="/updates/" data-act="updates">What\'s new</a>'].concat(footerRest).join(' · ');
 const legalLinks = legal.pages.map(p => `<a href="/${p.slug}/">${escHtml(p.short || p.title)}</a>`).concat(consent ? [PSL(false)] : []).join(' · ');
@@ -110,12 +110,17 @@ fs.mkdirSync(dist, { recursive: true });
 fs.writeFileSync(path.join(dist, 'index.html'), html);
 fs.writeFileSync(path.join(dist, 'geo-hi.json'), JSON.stringify(JSON.parse(read('site/geo.json')).hi));
 const pageTpl = withTheme(read('site/page.html'), 'site/page.html').split('__SITE_URL__').join(SITE_URL).replace('__HEAD_START__', () => head).replace('__LEGAL_LINKS__', () => footerLinks);
+const genres = Object.fromEntries([...read('site/demo-data.js').matchAll(/\{ id: '([a-z]+)', name: '([^']+)', bpm: '[^']*', color: '(#[0-9a-f]{6})'/g)].map(m => [m[1], { name: m[2], color: m[3] }]));
+if (Object.keys(genres).length < 8) throw new Error('the genre list in site/demo-data.js changed shape');
+// The scene page (/scene/): markets, gaps, new venues and a tour planner, electronic music only, from
+// the feed, the archive's venue list and the venue facts.
+fs.mkdirSync(path.join(dist, 'scene'), { recursive: true });
+fs.writeFileSync(path.join(dist, 'scene', 'index.html'), withTheme(read('site/scene.html'), 'site/scene.html').split('__SITE_URL__').join(SITE_URL)
+  .replace('__HEAD_START__', () => head).replace('__LEGAL_LINKS__', () => footerLinks).replace('__GENRES__', () => JSON.stringify(genres)));
 // The admins' dashboard (/admin/): counts from the accounts API, which only answers the emails in the
 // Worker's ADMIN_EMAILS secret. Not linked anywhere or in the sitemap, and the page asks not to be indexed.
 if (accountsApi) {
   const cityNames = Object.fromEntries(JSON.parse(read('config/cities.json')).cities.map(c => [c.id, c.name]));
-  const genres = Object.fromEntries([...read('site/demo-data.js').matchAll(/\{ id: '([a-z]+)', name: '([^']+)', bpm: '[^']*', color: '(#[0-9a-f]{6})'/g)].map(m => [m[1], { name: m[2], color: m[3] }]));
-  if (Object.keys(genres).length < 8) throw new Error('admin page: the genre list in site/demo-data.js changed shape');
   fs.mkdirSync(path.join(dist, 'admin'), { recursive: true });
   fs.writeFileSync(path.join(dist, 'admin', 'index.html'), withTheme(read('site/admin.html'), 'site/admin.html')
     .split('__ACCOUNTS_API__').join(accountsApi).replace('__CITY_NAMES__', () => JSON.stringify(cityNames).replace(/</g, '\\u003c')).replace('__GENRES__', () => JSON.stringify(genres)));
@@ -176,6 +181,7 @@ fs.writeFileSync(path.join(dist, 'sitemap.xml'), `<?xml version="1.0" encoding="
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>${SITE_URL}/</loc><lastmod>${new Date().toISOString().slice(0, 10)}</lastmod><changefreq>daily</changefreq></url>
   <url><loc>${SITE_URL}/archive/</loc><changefreq>daily</changefreq></url>
+  <url><loc>${SITE_URL}/scene/</loc><changefreq>daily</changefreq></url>
   <url><loc>${SITE_URL}/updates/</loc><lastmod>${updates[0].date}</lastmod><changefreq>weekly</changefreq></url>
 ${contact ? `  <url><loc>${SITE_URL}/contact/</loc><changefreq>yearly</changefreq></url>\n` : ''}${legal.pages.map(p => `  <url><loc>${SITE_URL}/${p.slug}/</loc><changefreq>monthly</changefreq></url>`).join('\n')}
 </urlset>
@@ -188,6 +194,9 @@ const feed = path.join(ROOT, 'public', 'events.json');
 if (fs.existsSync(feed)) fs.copyFileSync(feed, path.join(dist, 'events.json'));
 else if (fs.existsSync(path.join(dist, 'events.json'))) fs.rmSync(path.join(dist, 'events.json'));
 // Livestreams for the Streams tab (pipeline/streams.js); the page reads NTS live on its own too.
+// Venue facts for the venue cards and the size filter (pipeline/sources/everystage.js).
+const facts = path.join(ROOT, 'public', 'venue-facts.json');
+if (fs.existsSync(facts)) fs.copyFileSync(facts, path.join(dist, 'venue-facts.json'));
 const streams = path.join(ROOT, 'public', 'streams.json');
 if (fs.existsSync(streams)) fs.copyFileSync(streams, path.join(dist, 'streams.json'));
 else if (fs.existsSync(path.join(dist, 'streams.json'))) fs.rmSync(path.join(dist, 'streams.json'));

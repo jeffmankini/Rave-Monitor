@@ -1,6 +1,13 @@
 {
   "_about": "What's new: the changes visitors see, newest first. Shown in the map page's What's new panel (footer) and on /updates/. kind is new, better or fixed. Keep each one to a sentence or two, in plain words; test/updates.test.js checks the order and the fields.",
   "updates": [
+    { "date": "2026-12-23", "kind": "new", "title": "Venue calendars", "text": "Nights listed on US venues' own websites, read every day by Every Stage in America, are on the map, starting with more Smart Bar, Radius and Concord nights in Chicago. When a venue gives only the date, the listing says Time TBA." },
+    { "date": "2026-12-23", "kind": "new", "title": "Distance, venue size and nights", "text": "New filters above the map: within 5, 10, 25 or 50 miles of a city, and venue size. The Listings tab has a strip of nights with their counts; pick one to see just that night." },
+    { "date": "2026-12-23", "kind": "new", "title": "Surprise me and Play week", "text": "Surprise me opens a random listing from what's on the map. Play week steps the map through the next seven nights, one at a time." },
+    { "date": "2026-12-23", "kind": "new", "title": "Tours", "text": "The Tours tab lists the artists with dates in more than one city. Pick one to see the route on the map." },
+    { "date": "2026-12-23", "kind": "new", "title": "Venue facts", "text": "US venue cards show capacity, the kind of room, the year it opened and who runs it, with links to suggest a correction or add a venue." },
+    { "date": "2026-12-23", "kind": "new", "title": "Spotify, calendars and CSV", "text": "An event's details link its artists on Spotify and add the night to Google, Apple or Outlook Calendar. The Listings tab can copy what it shows as CSV." },
+    { "date": "2026-12-23", "kind": "new", "title": "The scene, by the numbers", "text": "A new page with each city's electronic market, its gaps (quiet weekends, sounds booked less, acts touring nearby), new venues and a tour planner." },
     { "date": "2026-11-11", "kind": "better", "title": "Colors in your account", "text": "Your account's settings show the colors saved to it, with a button to change them. Signed out, the Colors panel has a link to sign in so your colors follow you to every device." },
     { "date": "2026-11-11", "kind": "new", "title": "Shuffle colors", "text": "In Colors, Your own has a Shuffle button that picks a random background and an accent that goes with it. Press it again for another pair." },
     { "date": "2026-11-10", "kind": "new", "title": "Local DJs", "text": "DJs from Milwaukee and Chicago are in search even when they have nothing listed, so you can follow them and hear as soon as a night is announced." },

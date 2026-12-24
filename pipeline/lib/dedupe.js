@@ -56,6 +56,10 @@ function merge(group) {
     if (!out.sets && e.sets) out.sets = e.sets;
     if (out.venue.approx && !e.venue.approx) out.venue = e.venue;
     if (!out.age && e.age) out.age = e.age;
+    // A venue calendar's date-only listing takes its time from a platform that has one.
+    if (out.timeTBA && !e.timeTBA) { out.start = e.start; out.end = e.end; out.tz = e.tz; out.type = e.type; delete out.timeTBA; }
+    for (const f of ['readOn', 'via']) if (!out[f] && e[f]) out[f] = e[f];
+    if (e.spotify) out.spotify = Object.assign({}, e.spotify, out.spotify);
     for (const f of ['labels', 'promoters']) for (const x of e[f] || []) { out[f] ||= []; if (!out[f].includes(x)) out[f].push(x); }
   }
   // A real family beats the fallbacks, and 'electronic' beats 'misc' (old feeds said 'other').

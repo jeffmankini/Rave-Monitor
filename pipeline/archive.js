@@ -83,7 +83,7 @@ function sourceOf(r) {
   return ids.find(id => ELECTRONIC_ONLY.has(id)) || ids[0] || '';
 }
 
-const FIELDS = ['title', 'start', 'end', 'tz', 'cityId', 'venue', 'type', 'price', 'age', 'popularity'];
+const FIELDS = ['title', 'start', 'end', 'tz', 'cityId', 'venue', 'type', 'price', 'age', 'popularity', 'timeTBA'];
 
 /** Fold one feed into the archive. Returns counts of new and updated listings, and the ids of the records the feed matched. */
 // Dates are kept to the day, so each daily run changes only what actually changed.
@@ -117,6 +117,7 @@ export function mergeFeed(archive, feed, now = new Date().toISOString().slice(0,
       updated++;
     }
     for (const f of FIELDS) if (e[f] !== undefined && e[f] !== null) rec[f] = e[f];
+    if (!e.timeTBA) delete rec.timeTBA; // a time turned up
     if (e.sets && e.sets.length) rec.sets = e.sets;
     rec.keys = uniq([...rec.keys, ...keys]);
     rec.lineup = uniq([...rec.lineup, ...(e.lineup || [])]);

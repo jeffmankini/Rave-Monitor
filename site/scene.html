@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+__HEAD_START__
+<title>The scene, by the numbers · Rave Monitor</title>
+<meta name="description" content="Electronic music markets, gaps, new venues and a tour planner, built from Rave Monitor's listings of club nights and DJ sets.">
+<link rel="canonical" href="__SITE_URL__/scene/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Rave Monitor">
+<meta property="og:title" content="The scene, by the numbers · Rave Monitor">
+<meta property="og:description" content="Electronic music markets, gaps, new venues and a tour planner, from Rave Monitor's listings.">
+<meta property="og:url" content="__SITE_URL__/scene/">
+<meta property="og:image" content="__SITE_URL__/og-image.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="theme-color" content="#070814">
+__THEME_HEAD__
+<link rel="stylesheet" href="/fonts/fonts.css">
+<style>
+:root { color-scheme: dark; --void: #070814; --deck: #0c0f22; --deck-2: #13183a; --line: #1f2547; --ink: #eceaf6; --ink-2: #a9abcb; --ink-3: #7c7fa3; --now: #f6ecd8; --now-ink: #15131f; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--void); color: var(--ink-2); font: 15px/1.5 "Archivo", "Helvetica Neue", Arial, sans-serif; }
+a { color: var(--ink); }
+a:hover, a:focus-visible { color: var(--now); }
+.top { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 20px; border-bottom: 1px solid var(--line); }
+.brand { display: flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; }
+.brand svg { width: 22px; height: 22px; color: var(--now); }
+.brand span { font-family: "Unbounded", "Archivo", system-ui, sans-serif; font-weight: 800; font-size: 15px; letter-spacing: .04em; text-transform: uppercase; }
+.back { color: var(--ink-3); font-size: 14px; text-decoration: none; }
+main { max-width: 1040px; margin: 0 auto; padding: 28px 20px 48px; }
+h1 { font-family: "Unbounded", "Archivo", system-ui, sans-serif; font-weight: 800; color: var(--ink); font-size: clamp(24px, 5vw, 34px); line-height: 1.15; margin: 0 0 10px; }
+h2 { color: var(--ink); font-size: 18px; margin: 26px 0 8px; }
+h3 { color: var(--ink); font-size: 15px; margin: 18px 0 6px; }
+.lede { margin: 0 0 18px; max-width: 700px; }
+.tabs { display: flex; gap: 4px; flex-wrap: wrap; border-bottom: 1px solid var(--line); margin-bottom: 18px; }
+.tabs button { border: 0; background: none; color: var(--ink-2); font: inherit; font-weight: 600; padding: 10px 12px; border-bottom: 2px solid transparent; cursor: pointer; }
+.tabs button[aria-selected="true"] { color: var(--ink); border-color: var(--now); }
+.controls { display: flex; flex-wrap: wrap; gap: 10px 12px; align-items: end; padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--deck); margin-bottom: 14px; }
+.controls label { display: grid; gap: 4px; font-size: 12px; color: var(--ink-3); font-weight: 600; }
+.controls select, .controls input { height: 36px; padding: 0 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--void); color: var(--ink); font: inherit; font-size: 14px; }
+.btn { height: 36px; padding: 0 14px; border-radius: 8px; border: 1px solid var(--line); background: var(--deck-2); color: var(--ink); font: inherit; font-weight: 600; cursor: pointer; }
+.btn.primary { background: var(--now); color: var(--now-ink); border-color: var(--now); }
+.cities { display: flex; flex-wrap: wrap; gap: 6px; width: 100%; }
+.cities label { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--ink-2); font-weight: 500; padding: 4px 8px; border: 1px solid var(--line); border-radius: 999px; cursor: pointer; }
+.cities input { height: auto; }
+.tablewrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th, td { padding: 9px 12px; text-align: left; border-top: 1px solid var(--line); white-space: nowrap; }
+thead th { border-top: 0; color: var(--ink-3); font-size: 12px; font-weight: 600; background: var(--deck); position: sticky; top: 0; }
+th button { border: 0; background: none; color: inherit; font: inherit; cursor: pointer; padding: 0; }
+th button[aria-sort="descending"]::after { content: ' ↓'; }
+td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
+td b { color: var(--ink); }
+.g { display: inline-flex; align-items: center; gap: 6px; }
+.g::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--c); }
+.bar { display: inline-block; height: 6px; border-radius: 0 3px 3px 0; background: var(--now); vertical-align: middle; margin-right: 6px; }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
+.card { border: 1px solid var(--line); border-radius: 12px; padding: 14px; background: var(--deck); }
+.card h3 { margin-top: 0; }
+.card ul { margin: 6px 0 0; padding-left: 18px; }
+.fine { font-size: 13px; color: var(--ink-3); }
+.stop { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 12px; padding: 12px 2px; border-top: 1px solid var(--line); }
+.stop .d b { display: block; color: var(--ink); }
+.stop .d span { font-size: 13px; color: var(--ink-3); }
+.stop .v { font-size: 14px; }
+.tag { display: inline-block; padding: 0 7px; border-radius: 999px; font-size: 11px; font-weight: 650; line-height: 18px; background: var(--deck-2); color: var(--ink-2); margin-left: 6px; }
+.tag.ok { background: rgba(12,163,12,.18); color: #7ee07e; }
+.empty { padding: 20px 2px; color: var(--ink-2); }
+footer { border-top: 1px solid var(--line); padding: 18px 20px 28px; text-align: center; font-size: 14px; color: var(--ink-3); }
+footer a { color: var(--ink-2); }
+@media (max-width: 760px) {
+  main { padding: 20px max(14px, env(safe-area-inset-right)) 40px max(14px, env(safe-area-inset-left)); }
+  .controls select, .controls input, .btn { height: 44px; font-size: 16px; }
+  .stop { grid-template-columns: 88px minmax(0, 1fr); }
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M12 2.5a9.5 9.5 0 0 1 0 19z" fill="currentColor"/><circle cx="12" cy="12" r="2.2" style="fill:var(--void)"/></svg><span>Rave Monitor</span></a>
+  <a class="back" href="/">Back to the map</a>
+</header>
+<main>
+  <h1>The scene, by the numbers</h1>
+  <p class="lede">Electronic music only: club nights, raves and DJ sets from Rave Monitor's listings for the next month, with each venue's history from the archive. <span id="stamp"></span></p>
+  <div class="tabs" role="tablist" aria-label="Views">
+    <button role="tab" id="t-markets" aria-controls="v-markets" aria-selected="true" data-v="markets">Markets</button>
+    <button role="tab" id="t-gaps" aria-controls="v-gaps" aria-selected="false" data-v="gaps">Market gaps</button>
+    <button role="tab" id="t-new" aria-controls="v-new" aria-selected="false" data-v="new">New venues</button>
+    <button role="tab" id="t-build" aria-controls="v-build" aria-selected="false" data-v="build">Build a tour</button>
+  </div>
+  <section id="v-markets" role="tabpanel" aria-labelledby="t-markets"><p class="empty">Loading the listings…</p></section>
+  <section id="v-gaps" role="tabpanel" aria-labelledby="t-gaps" hidden></section>
+  <section id="v-new" role="tabpanel" aria-labelledby="t-new" hidden></section>
+  <section id="v-build" role="tabpanel" aria-labelledby="t-build" hidden></section>
+</main>
+<footer>__LEGAL_LINKS__</footer>
+<script>
+(function () {
+  'use strict';
+  var GENRES = __GENRES__;
+  var $ = function (s) { return document.querySelector(s); };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var nf = new Intl.NumberFormat();
+  var fmt = function (n) { return nf.format(Math.round(n)); };
+  var plural = function (n, a, b) { return fmt(n) + ' ' + (n === 1 ? a : b); };
+  var DAY = 864e5, NOW = Date.now();
+  var D = { feed: null, venues: [], facts: [], cities: [], byCity: {} };
+  var fcache = {};
+  function F(tz, o) { var k = tz + JSON.stringify(o); if (!fcache[k]) { var x = Object.assign({}, o); if (tz) x.timeZone = tz; fcache[k] = new Intl.DateTimeFormat(undefined, x); } return fcache[k]; }
+  // A night runs 6 am to 6 am local time.
+  function nightKey(ms, tz) { var p = {}; new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(ms - 6 * 36e5).forEach(function (x) { p[x.type] = x.value; }); return p.year + '-' + p.month + '-' + p.day; }
+  function km(a, b, c, d) { var r = Math.PI / 180, x = Math.pow(Math.sin((c - a) * r / 2), 2) + Math.cos(a * r) * Math.cos(c * r) * Math.pow(Math.sin((d - b) * r / 2), 2); return 12742 * Math.asin(Math.min(1, Math.sqrt(x))); }
+  var flat = function (s) { return String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/^the /, '').replace(/[^a-z0-9]/g, ''); };
+  var gname = function (g) { return (GENRES[g] || { name: 'Dance/electronic' }).name; };
+  var gcolor = function (g) { return (GENRES[g] || { color: '#8b8fa8' }).color; };
+  var median = function (a) { if (!a.length) return 0; a = a.slice().sort(function (x, y) { return x - y; }); var m = a.length >> 1; return a.length % 2 ? a[m] : (a[m - 1] + a[m]) / 2; };
+  function getJson(u) { return fetch(u, { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }); }
+
+  function factFor(name, lat, lon) {
+    var n = flat(name), best = null, bd = Infinity;
+    if (n.length < 3) return null;
+    D.facts.forEach(function (f) {
+      if (Math.abs(f.lat - lat) > 0.01 || Math.abs(f.lon - lon) > 0.014) return;
+      var fn = flat(f.name);
+      if (!(fn === n || (fn.length > 3 && n.indexOf(fn) >= 0) || (n.length > 3 && fn.indexOf(n) >= 0))) return;
+      var d = km(lat, lon, f.lat, f.lon); if (d < 0.6 && d < bd) { bd = d; best = f; }
+    });
+    return best;
+  }
+
+  function prepare(feed, vdir, facts) {
+    D.feed = feed; D.facts = (facts && facts.venues) || [];
+    D.cities = (feed.cities || []).filter(function (c) { return isFinite(c.lat); });
+    D.cities.forEach(function (c) { D.byCity[c.id] = c; });
+    D.events = (feed.events || []).filter(function (e) { return Date.parse(e.end) > NOW && D.byCity[e.cityId]; }).map(function (e) {
+      var c = D.byCity[e.cityId], start = Date.parse(e.start);
+      return { e: e, c: c, start: start, night: nightKey(start, c.tz), dow: new Date(Date.parse(nightKey(start, c.tz) + 'T12:00:00Z')).getUTCDay(), genre: (e.genres || [])[0] || 'electronic', vkey: e.cityId + '|' + flat(e.venue.name), price: e.price && e.price.min ? e.price.min : 0, cur: e.price && e.price.currency };
+    });
+    // The venue directory: [id, name, cityId, lat, lon, flags, address, nights, upcoming, first, last, next, genres, regulars, aliases]
+    D.venues = ((vdir && vdir.venues) || []).map(function (r) {
+      var v = { id: r[0], name: r[1], cityId: r[2], lat: r[3], lon: r[4], concert: !!(r[5] & 1), address: r[6], nights: r[7] || 0, upcoming: r[8] || 0, first: r[9], last: r[10], next: r[11], genres: r[12] || {}, regulars: r[13] || [], aliases: r[14] || [] };
+      var f = factFor(v.name, v.lat, v.lon); v.cap = f && f.cap ? f.cap : 0; v.kind = f && f.type;
+      return v;
+    }).filter(function (v) { return D.byCity[v.cityId]; });
+    D.vByKey = {};
+    D.venues.forEach(function (v) { D.vByKey[v.cityId + '|' + flat(v.name)] = v; v.aliases.forEach(function (a) { D.vByKey[v.cityId + '|' + flat(a)] = v; }); });
+    var gen = feed.generatedAt ? new Date(feed.generatedAt) : null;
+    $('#stamp').textContent = plural(D.events.length, 'listing', 'listings') + ' in ' + plural(new Set(D.events.map(function (x) { return x.c.id; })).size, 'city', 'cities') + (gen ? ', updated ' + gen.toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) : '') + '.';
+  }
+
+  /* ---------- Markets ---------- */
+  var mSort = 'n';
+  function markets() {
+    var rows = {};
+    D.events.forEach(function (x) {
+      var r = rows[x.c.id] || (rows[x.c.id] = { c: x.c, n: 0, nights: {}, venues: {}, genres: {}, prices: [], dows: [0, 0, 0, 0, 0, 0, 0], tba: 0 });
+      r.n++; r.nights[x.night] = 1; r.venues[x.vkey] = 1; r.genres[x.genre] = (r.genres[x.genre] || 0) + 1; r.dows[x.dow]++;
+      if (x.price) r.prices.push(x.price); if (x.e.timeTBA) r.tba++;
+    });
+    var list = Object.keys(rows).map(function (k) {
+      var r = rows[k], caps = Object.keys(r.venues).map(function (vk) { var v = D.vByKey[vk]; return v && v.cap; }).filter(Boolean);
+      var top = Object.keys(r.genres).sort(function (a, b) { return r.genres[b] - r.genres[a]; })[0];
+      return { c: r.c, n: r.n, perWeek: r.n / 4.4, venues: Object.keys(r.venues).length, cap: median(caps), top: top, topShare: r.genres[top] / r.n, price: median(r.prices), cur: r.c.currency || 'USD', busiest: ['Sundays', 'Mondays', 'Tuesdays', 'Wednesdays', 'Thursdays', 'Fridays', 'Saturdays'][r.dows.indexOf(Math.max.apply(null, r.dows))] };
+    });
+    var key = { n: 'n', venues: 'venues', cap: 'cap', price: 'price', name: 'name' }[mSort];
+    list.sort(function (a, b) { return key === 'name' ? a.c.name.localeCompare(b.c.name) : (b[key] || 0) - (a[key] || 0); });
+    var max = Math.max.apply(null, list.map(function (r) { return r.n; }).concat(1));
+    var money = function (v, cur) { try { return new Intl.NumberFormat(undefined, { style: 'currency', currency: cur, maximumFractionDigits: 0 }).format(v); } catch (e) { return fmt(v) + ' ' + cur; } };
+    var th = function (k, label, n) { return '<th' + (n ? ' class="n"' : '') + '><button type="button" data-msort="' + k + '" aria-sort="' + (mSort === k ? 'descending' : 'none') + '">' + label + '</button></th>'; };
+    $('#v-markets').innerHTML = '<p class="fine">Each city\'s electronic nights listed for the next month. Select a heading to sort.</p><div class="tablewrap"><table><thead><tr>' +
+      th('name', 'City') + th('n', 'Listings', 1) + '<th class="n">Per week</th>' + th('venues', 'Venues', 1) + th('cap', 'Typical room', 1) + th('price', 'Typical ticket', 1) + '<th>Leading sound</th><th>Busiest</th></tr></thead><tbody>' +
+      list.map(function (r) {
+        return '<tr><td><b>' + esc(r.c.name) + '</b></td><td class="n"><span class="bar" style="width:' + Math.round(48 * r.n / max) + 'px"></span>' + fmt(r.n) + '</td><td class="n">' + r.perWeek.toFixed(1) + '</td><td class="n">' + fmt(r.venues) + '</td>' +
+          '<td class="n">' + (r.cap ? '≈' + fmt(r.cap) : '–') + '</td><td class="n">' + (r.price ? money(r.price, r.cur) : '–') + '</td><td><span class="g" style="--c:' + gcolor(r.top) + '">' + esc(gname(r.top)) + '</span> ' + Math.round(r.topShare * 100) + '%</td><td>' + r.busiest + '</td></tr>';
+      }).join('') + '</tbody></table></div><p class="fine">Typical room is the middle capacity of the venues with nights coming up, where it\'s known (US venue sizes from <a href="https://www.everystageinamerica.com" target="_blank" rel="noopener">Every Stage in America</a>). Paid scrapers are capped per city, so big cities hold a sample of their nights.</p>';
+  }
+
+  /* ---------- Market gaps ---------- */
+  function cityPicker(id, cur) {
+    var list = D.cities.filter(function (c) { return D.events.some(function (x) { return x.c.id === c.id; }); }).sort(function (a, b) { return a.name.localeCompare(b.name); });
+    return '<label>City<select id="' + id + '">' + list.map(function (c) { return '<option value="' + c.id + '"' + (c.id === cur ? ' selected' : '') + '>' + esc(c.name) + '</option>'; }).join('') + '</select></label>';
+  }
+  var gapCity = null;
+  function gaps() {
+    if (!gapCity) { var counts = {}; D.events.forEach(function (x) { counts[x.c.id] = (counts[x.c.id] || 0) + 1; }); gapCity = (new URLSearchParams(location.search).get('city')) || Object.keys(counts).sort(function (a, b) { return counts[b] - counts[a]; })[0]; }
+    var c = D.byCity[gapCity]; if (!c) return;
+    var mine = D.events.filter(function (x) { return x.c.id === c.id; });
+    // 1. Sounds this city books less than the scene does overall.
+    var all = {}, here = {};
+    D.events.forEach(function (x) { all[x.genre] = (all[x.genre] || 0) + 1; });
+    mine.forEach(function (x) { here[x.genre] = (here[x.genre] || 0) + 1; });
+    var under = Object.keys(all).filter(function (g) { return g !== 'misc' && all[g] >= 10; }).map(function (g) { var s = all[g] / D.events.length, h = (here[g] || 0) / Math.max(1, mine.length); return { g: g, s: s, h: h, ratio: h / s }; })
+      .filter(function (r) { return r.ratio < 0.6; }).sort(function (a, b) { return a.ratio - b.ratio; }).slice(0, 5);
+    // 2. Fridays and Saturdays in the next four weeks with few listings.
+    var nights = {}; mine.forEach(function (x) { nights[x.night] = (nights[x.night] || 0) + 1; });
+    var weekend = [];
+    for (var i = 0; i < 28; i++) { var k = nightKey(NOW + i * DAY + 6 * 36e5, c.tz), dow = new Date(k + 'T12:00:00Z').getUTCDay(); if ((dow === 5 || dow === 6) && weekend.indexOf(k) < 0) weekend.push(k); }
+    var avg = weekend.reduce(function (s, k) { return s + (nights[k] || 0); }, 0) / Math.max(1, weekend.length);
+    var quiet = weekend.filter(function (k) { return (nights[k] || 0) < avg * 0.6; });
+    // 3. Acts touring cities within 600 km with no date here.
+    var playing = {}, near = {};
+    mine.forEach(function (x) { (x.e.lineup || []).forEach(function (n) { playing[flat(n)] = 1; }); });
+    D.events.forEach(function (x) {
+      if (x.c.id === c.id) return; var d = km(c.lat, c.lon, x.c.lat, x.c.lon); if (d > 600) return;
+      var brands = [x.e.title].concat(x.e.promoters || [], x.e.labels || []).map(flat);
+      (x.e.lineup || []).slice(0, 3).forEach(function (n) { var k = flat(n); if (k.length < 3 || playing[k] || brands.some(function (b) { return b === k || b.indexOf(k) === 0; })) return; var r = near[k] || (near[k] = { name: n, dates: [] }); r.dates.push(x); });
+    });
+    var touring = Object.keys(near).map(function (k) { return near[k]; }).filter(function (r) { return new Set(r.dates.map(function (x) { return x.c.id; })).size >= 1; })
+      .sort(function (a, b) { return b.dates.length - a.dates.length; }).slice(0, 12);
+    var dayName = function (k) { return F('UTC', { weekday: 'short', day: 'numeric', month: 'short' }).format(Date.parse(k + 'T12:00:00Z')); };
+    $('#v-gaps').innerHTML = '<div class="controls">' + cityPicker('gap-city', c.id) + '</div><div class="cards">' +
+      '<div class="card"><h3>Quiet weekend nights</h3>' + (quiet.length ? '<p class="fine">Fridays and Saturdays with fewer than ' + Math.max(1, Math.round(avg * 0.6)) + ' listings (the weekend average is ' + avg.toFixed(1) + ').</p><ul>' + quiet.map(function (k) { return '<li>' + dayName(k) + ': ' + plural(nights[k] || 0, 'listing', 'listings') + '</li>'; }).join('') + '</ul>' : '<p class="fine">Every Friday and Saturday in the next four weeks is about as busy as the rest.</p>') + '</div>' +
+      '<div class="card"><h3>Sounds booked less here</h3>' + (under.length ? '<p class="fine">Their share of ' + esc(c.name) + '\'s listings against their share everywhere.</p><ul>' + under.map(function (r) { return '<li><span class="g" style="--c:' + gcolor(r.g) + '">' + esc(gname(r.g)) + '</span>: ' + Math.round(r.h * 100) + '% here, ' + Math.round(r.s * 100) + '% everywhere</li>'; }).join('') + '</ul>' : '<p class="fine">No sound is booked much less here than across the scene.</p>') + '</div>' +
+      '<div class="card"><h3>Touring nearby, not booked here</h3>' + (touring.length ? '<p class="fine">Acts billed in cities within 600 km of ' + esc(c.name) + ' in the next month, with no date here.</p><ul>' + touring.map(function (r) { var x = r.dates[0]; return '<li><b>' + esc(r.name) + '</b>: ' + esc(Array.from(new Set(r.dates.map(function (y) { return y.c.name; }))).join(', ')) + ' (' + dayName(x.night) + (r.dates.length > 1 ? ' and more' : '') + ')</li>'; }).join('') + '</ul>' : '<p class="fine">No acts are touring the cities nearby without a date here.</p>') + '</div>' +
+      '</div><p class="fine">Gaps compare the listings, which sample busy cities, so read them as hints, not counts.</p>';
+    $('#gap-city').addEventListener('change', function (ev) { gapCity = ev.target.value; gaps(); });
+  }
+
+  /* ---------- New venues ---------- */
+  function newVenues() {
+    var since = new Date(NOW - 60 * DAY).toISOString().slice(0, 10);
+    // The archive began in November 2026: before it has 60 days behind it, 'new' means first listed in the last 30.
+    var firstEver = D.venues.reduce(function (m, v) { return v.first && v.first < m ? v.first : m; }, '9999');
+    if (firstEver > since) since = new Date(NOW - 30 * DAY).toISOString().slice(0, 10);
+    var fresh = D.venues.filter(function (v) { return v.first && v.first >= since && v.first > firstEver; }).sort(function (a, b) { return b.first.localeCompare(a.first); }).slice(0, 60);
+    var planned = D.facts.filter(function (f) { return f.status; }).sort(function (a, b) { return String(a.opens || '9').localeCompare(String(b.opens || '9')); });
+    var sounds = function (v) { var g = v.genres, top = Object.keys(g).filter(function (k) { return k !== 'misc'; }).sort(function (a, b) { return g[b] - g[a]; })[0]; return top ? '<span class="g" style="--c:' + gcolor(top) + '">' + esc(gname(top)) + '</span>' : ''; };
+    $('#v-new').innerHTML = '<h2>New on the scene</h2><p class="fine">Venues whose first electronic night was listed since ' + F('UTC', { month: 'long', day: 'numeric' }).format(Date.parse(since)) + '.</p>' +
+      (fresh.length ? '<div class="tablewrap"><table><thead><tr><th>Venue</th><th>City</th><th>First listed</th><th class="n">Nights</th><th>Sound</th><th class="n">Capacity</th></tr></thead><tbody>' +
+        fresh.map(function (v) { return '<tr><td><b>' + esc(v.name) + '</b></td><td>' + esc(D.byCity[v.cityId].name) + '</td><td>' + F('UTC', { month: 'short', day: 'numeric' }).format(Date.parse(v.first)) + '</td><td class="n">' + fmt(v.nights) + '</td><td>' + sounds(v) + '</td><td class="n">' + (v.cap ? '≈' + fmt(v.cap) : '–') + '</td></tr>'; }).join('') + '</tbody></table></div>'
+        : '<p class="empty">No new venues yet.</p>') +
+      '<h2>Planned and under construction</h2><p class="fine">Rooms of every kind being built near the cities on Rave Monitor, from <a href="https://www.everystageinamerica.com" target="_blank" rel="noopener">Every Stage in America</a> (US only). They join the map once they list a night.</p>' +
+      (planned.length ? '<div class="tablewrap"><table><thead><tr><th>Venue</th><th>City</th><th>Kind</th><th class="n">Capacity</th><th>Status</th></tr></thead><tbody>' +
+        planned.map(function (f) { return '<tr><td><b>' + esc(f.name) + '</b></td><td>' + esc((D.byCity[f.cityId] || {}).name || '') + '</td><td>' + esc(f.type || '') + '</td><td class="n">' + (f.cap ? fmt(f.cap) : '–') + '</td><td>' + esc(f.status === 'planned' ? 'Planned' : f.status) + (f.opens ? ', ' + esc(f.opens) : '') + '</td></tr>'; }).join('') + '</tbody></table></div>'
+        : '<p class="empty">No planned venues in the data yet.</p>');
+  }
+
+  /* ---------- Build a tour ---------- */
+  var B = { genre: 'techno', nights: 7, start: '', maxCap: 0, cities: null };
+  function buildForm() {
+    var us = D.cities.filter(function (c) { return D.events.some(function (x) { return x.c.id === c.id; }); }).sort(function (a, b) { return a.name.localeCompare(b.name); });
+    if (!B.cities) B.cities = us.filter(function (c) { return c.country === 'US'; }).map(function (c) { return c.id; }).slice(0, 8);
+    if (!B.start) B.start = new Date(NOW + 7 * DAY).toISOString().slice(0, 10);
+    var gs = Object.keys(GENRES).filter(function (g) { return g !== 'misc'; });
+    $('#v-build').innerHTML = '<p class="fine">Pick a sound, a start date and the cities to play: the plan routes the cities in a line, one night each, and suggests rooms there that book that sound and have nothing listed that night.</p>' +
+      '<form class="controls" id="bt-form"><label>Sound<select name="genre">' + gs.map(function (g) { return '<option value="' + g + '"' + (g === B.genre ? ' selected' : '') + '>' + esc(gname(g)) + '</option>'; }).join('') + '</select></label>' +
+      '<label>First night<input type="date" name="start" value="' + B.start + '"></label>' +
+      '<label>Nights apart<select name="gap"><option value="1">Every night</option><option value="2">Every other night</option><option value="7">Weekly</option></select></label>' +
+      '<label>Room size<select name="cap"><option value="0">Any size</option><option value="500">Up to 500</option><option value="1000">Up to 1,000</option><option value="2000">Up to 2,000</option><option value="5000">Up to 5,000</option></select></label>' +
+      '<div class="cities" role="group" aria-label="Cities">' + us.map(function (c) { return '<label><input type="checkbox" name="city" value="' + c.id + '"' + (B.cities.indexOf(c.id) >= 0 ? ' checked' : '') + '>' + esc(c.name) + '</label>'; }).join('') + '</div>' +
+      '<button class="btn primary" type="submit">Build the tour</button></form><div id="bt-out"></div>';
+    var form = $('#bt-form');
+    form.gap.value = String(B.gap || 1); form.cap.value = String(B.maxCap || 0);
+    form.addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      B.genre = form.genre.value; B.start = form.start.value; B.gap = +form.gap.value; B.maxCap = +form.cap.value;
+      B.cities = Array.prototype.slice.call(form.querySelectorAll('input[name=city]:checked')).map(function (i) { return i.value; });
+      buildTour();
+    });
+  }
+  function buildTour() {
+    var out = $('#bt-out'), picks = B.cities.map(function (id) { return D.byCity[id]; }).filter(Boolean);
+    if (picks.length < 2) { out.innerHTML = '<p class="empty">Pick at least two cities.</p>'; return; }
+    // Route: start from the westmost city and go to the nearest one left each time.
+    var left = picks.slice().sort(function (a, b) { return a.lon - b.lon; }), route = [left.shift()];
+    while (left.length) { var cur = route[route.length - 1]; left.sort(function (a, b) { return km(cur.lat, cur.lon, a.lat, a.lon) - km(cur.lat, cur.lon, b.lat, b.lon); }); route.push(left.shift()); }
+    var startMs = Date.parse(B.start + 'T12:00:00Z'), total = 0, lines = [];
+    var html = route.map(function (c, i) {
+      var night = new Date(startMs + i * (B.gap || 1) * DAY).toISOString().slice(0, 10);
+      var booked = {}; D.events.forEach(function (x) { if (x.c.id === c.id && x.night === night) booked[x.vkey] = 1; });
+      var share = function (v) { var tot = 0, g = 0; Object.keys(v.genres).forEach(function (k) { tot += v.genres[k]; if (k === B.genre) g += v.genres[k]; }); return tot ? g / tot : 0; };
+      var rooms = D.venues.filter(function (v) { return v.cityId === c.id && v.nights >= 2 && share(v) >= 0.2 && (!B.maxCap || !v.cap || v.cap <= B.maxCap); })
+        .map(function (v) { return { v: v, s: share(v) * Math.log(1 + v.nights), open: !booked[c.id + '|' + flat(v.name)] }; })
+        .sort(function (a, b) { return b.open - a.open || b.s - a.s; }).slice(0, 3);
+      var dist = i ? km(route[i - 1].lat, route[i - 1].lon, c.lat, c.lon) : 0; total += dist;
+      var day = F('UTC', { weekday: 'short', day: 'numeric', month: 'short' }).format(Date.parse(night + 'T12:00:00Z'));
+      lines.push(day + ' · ' + c.name + ': ' + (rooms.map(function (r) { return r.v.name; }).join(', ') || 'no room books this sound yet'));
+      return '<div class="stop"><div class="d"><b>' + day + '</b><span>' + esc(c.name) + (i ? ' · ' + fmt(dist) + ' km' : '') + '</span></div><div class="v">' +
+        (rooms.length ? rooms.map(function (r) { return '<div><b>' + esc(r.v.name) + '</b>' + (r.open ? '<span class="tag ok">Nothing listed that night</span>' : '<span class="tag">Has a night listed</span>') + (r.v.cap ? '<span class="tag">≈' + fmt(r.v.cap) + '</span>' : '') +
+          '<div class="fine">' + Math.round(share(r.v) * 100) + '% ' + esc(gname(B.genre).toLowerCase()) + ' of ' + plural(r.v.nights, 'night', 'nights') + ' listed' + (r.v.regulars.length ? ' · regulars: ' + esc(r.v.regulars.slice(0, 3).join(', ')) : '') + '</div></div>'; }).join('')
+          : '<span class="fine">No venue here has booked ' + esc(gname(B.genre).toLowerCase()) + ' in the listings yet.</span>') + '</div></div>';
+    }).join('');
+    out.innerHTML = '<h2>' + plural(route.length, 'night', 'nights') + ', about ' + fmt(total) + ' km</h2>' + html +
+      '<p><button class="btn" type="button" id="bt-copy">Copy the plan</button></p><p class="fine">Rooms are picked from the archive: venues that have booked the sound before, busiest first, with the ones that have nothing listed that night ahead. Check with each venue; their calendars fill up after the listings.</p>';
+    $('#bt-copy').addEventListener('click', function (ev) { var b = ev.target; navigator.clipboard.writeText(lines.join('\n')).then(function () { b.textContent = 'Copied'; }, function () { b.textContent = 'Copying is blocked here'; }); });
+  }
+
+  /* ---------- tabs ---------- */
+  var built = {};
+  function show(v) {
+    ['markets', 'gaps', 'new', 'build'].forEach(function (k) { $('#t-' + k).setAttribute('aria-selected', String(k === v)); $('#v-' + k).hidden = k !== v; });
+    if (!D.feed) return;
+    if (v === 'markets') markets();
+    if (v === 'gaps') gaps();
+    if (v === 'new' && !built.n) { built.n = 1; newVenues(); }
+    if (v === 'build' && !built.b) { built.b = 1; buildForm(); }
+    if (history.replaceState) history.replaceState(null, '', v === 'markets' ? location.pathname : '#' + v);
+  }
+  document.querySelector('.tabs').addEventListener('click', function (ev) { var b = ev.target.closest('button[data-v]'); if (b) show(b.dataset.v); });
+  document.addEventListener('click', function (ev) { var b = ev.target.closest('[data-msort]'); if (b) { mSort = b.dataset.msort; markets(); } });
+  Promise.all([getJson('/events.json'), getJson('/archive/data/venues.json'), getJson('/venue-facts.json')]).then(function (r) {
+    if (!r[0] || !Array.isArray(r[0].events)) { $('#v-markets').innerHTML = '<p class="empty">The listings didn\'t load. Reload the page to try again.</p>'; return; }
+    prepare(r[0], r[1], r[2]);
+    var h = location.hash.slice(1);
+    show(['gaps', 'new', 'build'].indexOf(h) >= 0 ? h : 'markets');
+  });
+})();
+</script>
+</body>
+</html>

@@ -695,7 +695,7 @@ var RMData = (function () {
   }
 
   /* ---------- derived views ---------- */
-  function isLive(e, t) { return e.start <= t && t < e.end; }
+  function isLive(e, t) { return !e.tba && e.start <= t && t < e.end; } // a Time TBA show is never 'live now'
   function inGenres(e, set) { return !set || !set.size || set.has(e.genre) || (e.festGenres && e.festGenres.some(function (g) { return set.has(g); })); }
   function weekendOk(e, ds, t) {
     var dw = e.ldow, h = e.lh;

@@ -34,6 +34,7 @@
       "maxItemsPerCity": 25, "maxChargeUsdPerRun": 0.1, "pricePerResultUsd": 0.003, "concurrency": 3, "scrapeDays": 31, "maxAgeHours": 720, "retryHours": 20
     },
     "ticketmaster": { "enabled": true, "cities": "all", "radiusKm": 40, "maxPagesPerCity": 2, "maxAgeHours": 20, "scrapeDays": 31 },
+    "everystage": { "enabled": true, "_about": "Every Stage in America: US venues' own calendars, read daily by everystageinamerica.com and published as two static files. Free; one pull of both files a day covers every US city within radiusKm. Electronic shows only (see pipeline/sources/everystage.js).", "cities": "all", "radiusKm": 40, "maxAgeHours": 20, "retryHours": 6 },
     "skiddle": { "enabled": true, "cities": "all", "radiusMiles": 15, "maxItemsPerCity": 200, "maxAgeHours": 20, "scrapeDays": 31 }
   }
 }

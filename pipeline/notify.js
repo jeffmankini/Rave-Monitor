@@ -101,7 +101,7 @@ export const fingerprint = (e, cityName) => [e.cityId, localDate(Date.parse(e.st
 
 const eventData = (e, cityName, why) => ({
   id: e.id, title: e.title, start: e.start, end: e.end, tz: e.tz, city: e.cityId, cityName: cityName(e.cityId),
-  venue: e.venue && e.venue.name, url: (e.sources && e.sources[0] && e.sources[0].url) || null, ...(why ? { why } : {})
+  venue: e.venue && e.venue.name, url: (e.sources && e.sources[0] && e.sources[0].url) || null, ...(e.timeTBA ? { tba: true } : {}), ...(why ? { why } : {})
 });
 const names = list => list.length <= 2 ? list.join(' and ') : list.slice(0, -1).join(', ') + ' and ' + list.at(-1);
 
@@ -199,7 +199,7 @@ export function planAlerts({ events, seen, users, follows, saves, now, cityName,
     }
     if (start > now && start - now <= REMIND_BEFORE && !GONE.includes(e.status)) {
       const day = localDate(start, e.tz) === localDate(now, e.tz) ? 'Today' : 'Tomorrow';
-      add(s.user_id, 'reminder', e.id, e.title, `${day} at ${when(e.start, e.tz).split(', ')[1]}. You saved this show.`, eventData(e, cityName));
+      add(s.user_id, 'reminder', e.id, e.title, `${day}${e.timeTBA ? ', time TBA' : ' at ' + when(e.start, e.tz).split(', ')[1]}. You saved this show.`, eventData(e, cityName));
     }
   }
 

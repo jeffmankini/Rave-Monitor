@@ -4,7 +4,7 @@
 // with Reply-To set to the visitor so a reply goes straight to them. Nothing is stored, and the
 // logs carry only error codes, never what people wrote.
 
-export const TOPICS = ['General', 'Fix or remove a listing', 'Suggest a city or source', 'Press or partnership'];
+export const TOPICS = ['General', 'Fix or remove a listing', 'Suggest a city or source', 'Suggest a venue correction', 'Add a venue', 'Press or partnership'];
 const SITEVERIFY = 'https://challenges.cloudflare.com/turnstile/v0/siteverify';
 const MAX_BODY = 20000;
 

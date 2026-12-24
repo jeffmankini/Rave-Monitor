@@ -57,7 +57,7 @@ export const SECTIONS = [
 const PREFIX = { cancelled: 'Cancelled', postponed: 'Postponed', soldout: 'Sold out', reminder: 'Reminder', new_show: 'New show' };
 
 const eventUrl = (siteUrl, ev) => siteUrl + '/?event=' + encodeURIComponent(ev.id);
-const metaLine = ev => [when(ev.start, ev.tz), [ev.venue, ev.cityName].filter(Boolean).join(', ')].filter(Boolean).join(' · ');
+const metaLine = ev => [ev.tba ? when(ev.start, ev.tz).split(', ')[0] + ', time TBA' : when(ev.start, ev.tz), [ev.venue, ev.cityName].filter(Boolean).join(', ')].filter(Boolean).join(' · ');
 
 function eventRow(siteUrl, ev, label, why) {
   return `<tr><td style="padding:10px 0;border-bottom:1px solid ${C.line}">

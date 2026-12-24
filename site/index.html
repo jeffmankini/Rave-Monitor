@@ -138,6 +138,21 @@ h1, h2, h3 { text-wrap: balance; margin: 0; }
 }
 .seg button[aria-checked="true"], .seg button[aria-pressed="true"] { background: var(--now); color: var(--now-ink); font-weight: 650; }
 .gchips { display: flex; gap: 5px; flex: none; }
+.xf { display: flex; gap: 5px; flex: none; align-items: center; }
+.xsel select { height: 30px; border-radius: 9px; border: 1px solid var(--line); background: var(--deck); color: var(--ink); font: inherit; font-size: var(--s-12); padding: 0 8px; }
+.xbtn { height: 30px; padding: 0 11px; border-radius: 9px; border: 1px solid var(--line); background: var(--deck); color: var(--ink); font: inherit; font-size: var(--s-12); cursor: pointer; white-space: nowrap; }
+.xbtn:hover, .xsel select:hover { border-color: var(--ink-3); }
+.xbtn[aria-pressed="true"] { background: var(--now); color: var(--now-ink); border-color: var(--now); font-weight: 650; }
+.nightstrip { display: flex; gap: 6px; overflow-x: auto; padding: 2px 0 10px; scrollbar-width: none; }
+.nightstrip::-webkit-scrollbar { display: none; }
+.nchip { flex: none; display: flex; flex-direction: column; align-items: flex-start; gap: 1px; padding: 6px 10px; border-radius: 9px; border: 1px solid var(--line); background: var(--deck); color: var(--ink); font: inherit; cursor: pointer; min-width: 64px; }
+.nchip b { font-size: var(--s-12); font-weight: 650; }
+.nchip span { font-size: 11px; color: var(--ink-3); }
+.nchip[aria-pressed="true"] { background: var(--now); border-color: var(--now); color: var(--now-ink); }
+.nchip[aria-pressed="true"] span { color: inherit; opacity: .8; }
+.vc-facts { margin-top: 8px; }
+.tourbar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.vrow.tour.sel { box-shadow: inset 3px 0 0 var(--now); }
 .gchip {
   display: inline-flex; align-items: center; gap: 7px; height: 30px; padding: 0 11px 0 9px; border-radius: 15px;
   border: 1px solid var(--line); background: var(--deck); color: var(--ink-2); font-size: var(--s-13); white-space: nowrap;
@@ -1016,6 +1031,12 @@ body.ui-idle #map-over { cursor: none !important; }
     <button type="button" role="radio" data-win="7d" aria-checked="false">7 days</button>
     <button type="button" role="radio" data-win="14d" aria-checked="false">14 days</button>
     <button type="button" role="radio" data-win="30d" aria-checked="false">30 days</button>
+  </div>
+  <div class="xf" id="xf" role="group" aria-label="More filters">
+    <label class="xsel"><span class="sr-only">Distance</span><select id="dist-select"></select></label>
+    <label class="xsel"><span class="sr-only">Venue size</span><select id="size-select"></select></label>
+    <button type="button" class="xbtn" id="surprise-btn" title="Open a random listing">Surprise me</button>
+    <button type="button" class="xbtn" id="play-btn" aria-pressed="false" title="Step through the next seven nights">Play week</button>
   </div>
   <div class="gchips" id="gchips" role="group" aria-label="Genres"></div>
 </div>
