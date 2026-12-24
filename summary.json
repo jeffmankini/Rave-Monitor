@@ -1,19 +1,19 @@
 {
  "updatedAt": "2026-12-24",
- "events": 3324,
+ "events": 3329,
  "firstEvent": "2026-11-05T00:30:00.000Z",
- "lastEvent": "2027-01-23T23:00:00.000Z",
+ "lastEvent": "2027-01-24T05:00:00.000Z",
  "months": {
   "2026-11": 1560,
-  "2026-12": 1241,
-  "2027-01": 523
+  "2026-12": 1240,
+  "2027-01": 529
  },
  "cities": {
   "london": 465,
   "manchester": 268,
-  "losangeles": 219,
+  "losangeles": 220,
   "glasgow": 181,
-  "newyork": 176,
+  "newyork": 177,
   "bristol": 153,
   "chicago": 135,
   "leeds": 129,
@@ -21,18 +21,18 @@
   "berlin": 119,
   "melbourne": 113,
   "denver": 112,
-  "miami": 104,
+  "miami": 105,
   "toronto": 96,
   "detroit": 87,
   "sydney": 85,
-  "sanfrancisco": 83,
+  "sanfrancisco": 84,
   "barcelona": 76,
   "paris": 74,
   "mexicocity": 73,
   "lisbon": 73,
   "tokyo": 59,
   "tbilisi": 49,
-  "seattle": 48,
+  "seattle": 49,
   "lasvegas": 32,
   "tampa": 28,
   "dubai": 24,
@@ -56,16 +56,16 @@
   "zurich": 1
  },
  "genres": {
-  "electronic": 1403,
-  "house": 1166,
+  "electronic": 1406,
+  "house": 1167,
   "techno": 621,
   "garage": 345,
-  "disco": 249,
+  "disco": 251,
   "trance": 223,
   "misc": 210,
   "dnb": 193,
   "bass": 133,
-  "afro": 81
+  "afro": 82
  },
  "sources": {
   "Resident Advisor": 1156,
@@ -73,7 +73,7 @@
   "Skiddle": 979,
   "Posh": 117,
   "Luma": 40,
-  "Venue website": 35,
-  "Partiful": 34
+  "Partiful": 37,
+  "Venue website": 37
  }
 }
