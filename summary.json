@@ -1,30 +1,30 @@
 {
  "updatedAt": "2026-12-27",
- "events": 3391,
+ "events": 3399,
  "firstEvent": "2026-11-05T00:30:00.000Z",
  "lastEvent": "2027-01-27T05:00:00.000Z",
  "months": {
   "2026-11": 1560,
-  "2026-12": 1254,
-  "2027-01": 577
+  "2026-12": 1255,
+  "2027-01": 584
  },
  "cities": {
   "london": 471,
   "manchester": 269,
   "losangeles": 207,
-  "newyork": 192,
+  "newyork": 194,
   "glasgow": 182,
   "bristol": 156,
-  "chicago": 150,
+  "chicago": 151,
   "leeds": 130,
   "amsterdam": 129,
   "berlin": 119,
+  "denver": 116,
   "melbourne": 115,
-  "denver": 111,
   "miami": 108,
   "toronto": 97,
   "detroit": 87,
-  "sanfrancisco": 86,
+  "sanfrancisco": 85,
   "sydney": 85,
   "barcelona": 76,
   "paris": 74,
@@ -38,7 +38,7 @@
   "dubai": 26,
   "montreal": 24,
   "austin": 19,
-  "dublin": 14,
+  "dublin": 15,
   "milwaukee": 14,
   "istanbul": 13,
   "stpete": 12,
@@ -56,9 +56,9 @@
   "zurich": 1
  },
  "genres": {
-  "electronic": 1466,
-  "house": 1173,
-  "techno": 622,
+  "electronic": 1474,
+  "house": 1174,
+  "techno": 621,
   "garage": 347,
   "disco": 264,
   "trance": 224,
@@ -68,10 +68,10 @@
   "afro": 82
  },
  "sources": {
-  "Ticketmaster": 1177,
+  "Ticketmaster": 1179,
   "Resident Advisor": 1156,
   "Skiddle": 992,
-  "Venue website": 255,
+  "Venue website": 269,
   "Posh": 117,
   "Luma": 40,
   "Partiful": 37
