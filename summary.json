@@ -1,12 +1,12 @@
 {
- "updatedAt": "2026-12-26",
- "events": 3390,
+ "updatedAt": "2026-12-27",
+ "events": 3391,
  "firstEvent": "2026-11-05T00:30:00.000Z",
- "lastEvent": "2027-01-26T05:00:00.000Z",
+ "lastEvent": "2027-01-27T05:00:00.000Z",
  "months": {
   "2026-11": 1560,
   "2026-12": 1254,
-  "2027-01": 576
+  "2027-01": 577
  },
  "cities": {
   "london": 471,
@@ -33,7 +33,7 @@
   "tokyo": 59,
   "seattle": 52,
   "tbilisi": 49,
-  "lasvegas": 46,
+  "lasvegas": 47,
   "tampa": 27,
   "dubai": 26,
   "montreal": 24,
@@ -56,7 +56,7 @@
   "zurich": 1
  },
  "genres": {
-  "electronic": 1465,
+  "electronic": 1466,
   "house": 1173,
   "techno": 622,
   "garage": 347,
@@ -71,7 +71,7 @@
   "Ticketmaster": 1177,
   "Resident Advisor": 1156,
   "Skiddle": 992,
-  "Venue website": 254,
+  "Venue website": 255,
   "Posh": 117,
   "Luma": 40,
   "Partiful": 37
