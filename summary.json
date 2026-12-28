@@ -1,20 +1,20 @@
 {
  "updatedAt": "2026-12-28",
- "events": 3398,
+ "events": 3415,
  "firstEvent": "2026-11-05T00:30:00.000Z",
- "lastEvent": "2027-01-27T05:00:00.000Z",
+ "lastEvent": "2027-01-28T05:00:00.000Z",
  "months": {
   "2026-11": 1560,
-  "2026-12": 1254,
-  "2027-01": 584
+  "2026-12": 1256,
+  "2027-01": 599
  },
  "cities": {
-  "london": 471,
-  "manchester": 269,
+  "london": 484,
+  "manchester": 271,
   "losangeles": 207,
   "newyork": 194,
-  "glasgow": 182,
-  "bristol": 156,
+  "glasgow": 183,
+  "bristol": 157,
   "chicago": 150,
   "leeds": 130,
   "amsterdam": 129,
@@ -57,20 +57,20 @@
  },
  "genres": {
   "electronic": 1473,
-  "house": 1174,
-  "techno": 621,
-  "garage": 347,
-  "disco": 264,
-  "trance": 224,
+  "house": 1187,
+  "techno": 624,
+  "garage": 351,
+  "disco": 265,
+  "trance": 226,
   "misc": 210,
-  "dnb": 196,
-  "bass": 135,
-  "afro": 82
+  "dnb": 201,
+  "bass": 137,
+  "afro": 83
  },
  "sources": {
   "Ticketmaster": 1179,
   "Resident Advisor": 1156,
-  "Skiddle": 992,
+  "Skiddle": 1013,
   "Venue website": 268,
   "Posh": 117,
   "Luma": 40,
