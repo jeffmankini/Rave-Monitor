@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>
+// Google Analytics 4 with Consent Mode, added at build time when config/site.json has a Measurement ID.
+// These are the defaults until the consent tool answers: no ad features anywhere, and analytics
+// cookies off in the EEA, the UK and Switzerland. The consent tool updates them with the visitor's choice.
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('consent', 'default', { ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied', analytics_storage: 'denied', wait_for_update: 500, region: ['AT','BE','BG','HR','CY','CZ','DK','EE','FI','FR','DE','GR','HU','IE','IT','LV','LT','LU','MT','NL','PL','PT','RO','SK','SI','ES','SE','IS','LI','NO','GB','CH'] });
+gtag('consent', 'default', { ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied', analytics_storage: 'granted', wait_for_update: 500 });
+gtag('set', 'ads_data_redaction', true);
+</script>
+<style>
+.rmc { position: fixed; z-index: 2147483000; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); max-width: 520px; margin: 0 auto; padding: 14px 16px; border: 1px solid var(--line, #1f2547); border-radius: 12px; background: var(--deck, #0c0f22); color: var(--ink-2, #a9abcb); font: 14px/1.5 "Archivo", "Helvetica Neue", Arial, sans-serif; box-shadow: 0 10px 40px rgba(0,0,0,.5); }
+.rmc[hidden] { display: none; }
+.rmc p { margin: 0 0 12px; }
+.rmc a { color: var(--ink, #eceaf6); }
+.rmc-b { display: flex; flex-wrap: wrap; gap: 8px; }
+.rmc button { flex: 1 1 auto; min-height: 40px; padding: 8px 14px; border-radius: 8px; border: 1px solid var(--line, #1f2547); background: transparent; color: var(--ink, #eceaf6); font: inherit; font-weight: 650; cursor: pointer; }
+.rmc button.rmc-y { background: var(--now, #f6ecd8); border-color: var(--now, #f6ecd8); color: var(--now-ink, #15131f); }
+.rmc button[aria-pressed="true"]::after { content: " ✓"; }
+.rmc button:focus-visible { outline: 2px solid var(--now, #f6ecd8); outline-offset: 2px; }
+</style>
+<script>
+(function () {
+  var KEY = 'rm_consent';
+  function get() { try { return localStorage.getItem(KEY); } catch (e) { return null; } }
+  function apply(v) { if (typeof gtag === 'function') gtag('consent', 'update', { analytics_storage: v }); }
+  function clearGa() {
+    document.cookie.split(';').forEach(function (c) {
+      var n = c.split('=')[0].trim();
+      if (n.indexOf('_ga') !== 0) return;
+      ['', '; domain=' + location.hostname, '; domain=.' + location.hostname.replace(/^www\./, '')].forEach(function (d) {
+        document.cookie = n + '=; Max-Age=0; path=/' + d;
+      });
+    });
+  }
+  var saved = get();
+  var gpc = !!navigator.globalPrivacyControl;
+  if (saved === 'granted' || saved === 'denied') apply(saved);
+  else if (gpc) apply(saved = 'denied');
+  var box;
+  function choose(v) {
+    try { localStorage.setItem(KEY, v); } catch (e) { /* private browsing: this visit only */ }
+    saved = v; apply(v);
+    if (v === 'denied') clearGa();
+    if (box) box.hidden = true;
+  }
+  function build() {
+    box = document.createElement('div');
+    box.className = 'rmc';
+    box.setAttribute('role', 'region');
+    box.setAttribute('aria-label', 'Privacy choices');
+    box.hidden = true;
+    box.innerHTML = '<p>Rave Monitor uses Google Analytics to count visits and see which features get used. No ads, and nothing is sold about you. Is that OK? <a href="/cookie-policy/">Cookie Policy</a></p>' +
+      '<div class="rmc-b"><button type="button" class="rmc-y" data-v="granted">Allow analytics</button><button type="button" data-v="denied">No thanks</button></div>';
+    box.addEventListener('click', function (e) {
+      var b = e.target.closest && e.target.closest('button[data-v]');
+      if (b) choose(b.getAttribute('data-v'));
+    });
+    document.body.appendChild(box);
+  }
+  function open() {
+    if (!box) build();
+    var bs = box.querySelectorAll('button[data-v]');
+    for (var i = 0; i < bs.length; i++) bs[i].setAttribute('aria-pressed', String(bs[i].getAttribute('data-v') === saved));
+    box.hidden = false;
+    bs[0].focus();
+  }
+  window.rmConsent = { open: open, get: function () { return saved; } };
+  function start() {
+    build();
+    if (saved !== 'granted' && saved !== 'denied') box.hidden = false;
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+})();
+</script>
+<script>
+gtag('js', new Date());
+gtag('config', 'G-0N5FDZ88K0');
+window.RM_GA = 'G-0N5FDZ88K0';
+</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-0N5FDZ88K0"></script>
+<style>
+:root { --grain: .35; }
+body::after { content: ""; position: fixed; inset: 0; z-index: 9000; pointer-events: none; background: url(/grain.png) 0 0 / 160px; opacity: var(--grain); }
+@media (prefers-contrast: more), print { body::after { display: none; } }
+</style>
+
+<title>The rave archive · Rave Monitor</title>
+<meta name="description" content="Search every rave, club night and DJ set Rave Monitor has listed, by artist, record label, venue, city and month. A living archive of electronic music nights around the world.">
+<link rel="canonical" href="https://ravemonitor.com/archive/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Rave Monitor">
+<meta property="og:title" content="The rave archive · Rave Monitor">
+<meta property="og:description" content="Search every rave, club night and DJ set Rave Monitor has listed, by artist, record label, venue, city and month.">
+<meta property="og:url" content="https://ravemonitor.com/archive/">
+<meta property="og:image" content="https://ravemonitor.com/og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="theme-color" content="#070814">
+<style id="rm-themes">:root{--void:#070814;--deck:#0c0f22;--deck-2:#13183a;--land:#171c3a;--line:#1f2547;--ink:#eceaf6;--ink-2:#a9abcb;--ink-3:#7c7fa3;--now:#f6ecd8;--now-ink:#15131f;--tint:#a0aae6;--grip:#3a4170;--dashed:#4a4f7c;--void-rgb:7,8,20;--deck-rgb:12,15,34;--ink-rgb:236,234,246;--ink-2-rgb:169,171,203;--now-rgb:246,236,216;}:root[data-theme="ember"]{--void:#0e0907;--deck:#170f0b;--deck-2:#24170f;--land:#271a12;--line:#3b281c;--ink:#f6ede7;--ink-2:#cfb8ab;--ink-3:#a08577;--now:#fbeee2;--now-ink:#1c120c;--tint:#f0b393;--grip:#5e493c;--dashed:#6e574a;--void-rgb:14,9,7;--deck-rgb:23,15,11;--ink-rgb:246,237,231;--ink-2-rgb:207,184,171;--now-rgb:251,238,226;}:root[data-theme="acid"]{--void:#050b07;--deck:#0a130d;--deck-2:#122117;--land:#15251a;--line:#1f3527;--ink:#e8f5eb;--ink-2:#aac6b2;--ink-3:#7e9b87;--now:#eef8ea;--now-ink:#0c160f;--tint:#9fe8b6;--grip:#405949;--dashed:#4f6857;--void-rgb:5,11,7;--deck-rgb:10,19,13;--ink-rgb:232,245,235;--ink-2-rgb:170,198,178;--now-rgb:238,248,234;}:root[data-theme="ultraviolet"]{--void:#0b0614;--deck:#140b22;--deck-2:#201335;--land:#25163c;--line:#352350;--ink:#f3eafd;--ink-2:#c0aedb;--ink-3:#9582b2;--now:#f6edff;--now-ink:#1b0f2b;--tint:#c9a3f2;--grip:#574472;--dashed:#655381;--void-rgb:11,6,20;--deck-rgb:20,11,34;--ink-rgb:243,234,253;--ink-2-rgb:192,174,219;--now-rgb:246,237,255;}:root[data-theme="lagoon"]{--void:#031110;--deck:#071a19;--deck-2:#0d2826;--land:#102c2a;--line:#193e3b;--ink:#e3f5f2;--ink-2:#a3c8c2;--ink-3:#769a94;--now:#e8faf6;--now-ink:#04201d;--tint:#87dccf;--grip:#3a5e5a;--dashed:#486c68;--void-rgb:3,17,16;--deck-rgb:7,26,25;--ink-rgb:227,245,242;--ink-2-rgb:163,200,194;--now-rgb:232,250,246;}:root[data-theme="graphite"]{--void:#0a0a0b;--deck:#121214;--deck-2:#1c1c1f;--land:#1f1f22;--line:#2c2c31;--ink:#eeeef0;--ink-2:#b4b4ba;--ink-3:#88888f;--now:#ffffff;--now-ink:#111113;--tint:#c4c4cc;--grip:#4c4c52;--dashed:#5a5a60;--void-rgb:10,10,11;--deck-rgb:18,18,20;--ink-rgb:238,238,240;--ink-2-rgb:180,180,186;--now-rgb:255,255,255;}</style>
+<script>try{var d=document,t=localStorage.getItem('rm_theme'),T={"midnight":"#070814","ember":"#0e0907","acid":"#050b07","ultraviolet":"#0b0614","lagoon":"#031110","graphite":"#0a0a0b"},c='';if(t==='custom'){var x=JSON.parse(localStorage.getItem('rm_theme_custom')||'null');if(x&&/^(--[a-z0-9-]+:(#[0-9a-f]{6}|\d{1,3},\d{1,3},\d{1,3});)+$/.test(x.css||'')&&/^#[0-9a-f]{6}$/.test(x.void||'')){var s=d.createElement('style');s.id='rm-custom';s.textContent=':root[data-theme="custom"]{'+x.css+'}';d.head.appendChild(s);c=x.void}}else if(t&&Object.prototype.hasOwnProperty.call(T,t))c=T[t];if(c){d.documentElement.setAttribute('data-theme',t);var m=d.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',c)}}catch(e){}</script>
+<link rel="stylesheet" href="/fonts/fonts.css">
+<style>
+:root { color-scheme: dark; --void: #070814; --deck: #0c0f22; --deck-2: #13183a; --line: #1f2547; --ink: #eceaf6; --ink-2: #a9abcb; --ink-3: #7c7fa3; --now: #f6ecd8; --now-ink: #15131f; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--void); color: var(--ink-2); font: 15px/1.5 "Archivo", "Helvetica Neue", Arial, sans-serif; }
+a { color: var(--ink); }
+a:hover, a:focus-visible { color: var(--now); }
+.top { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 20px; border-bottom: 1px solid var(--line); }
+.brand { display: flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; }
+.brand svg { width: 22px; height: 22px; color: var(--now); }
+.brand span { font-family: "Unbounded", "Archivo", system-ui, sans-serif; font-weight: 800; font-size: 15px; letter-spacing: .04em; text-transform: uppercase; }
+.back { color: var(--ink-3); font-size: 14px; text-decoration: none; }
+main { max-width: 980px; margin: 0 auto; padding: 28px 20px 48px; }
+h1 { font-family: "Unbounded", "Archivo", system-ui, sans-serif; font-weight: 800; color: var(--ink); font-size: clamp(24px, 5vw, 34px); line-height: 1.15; margin: 0 0 10px; }
+.lede { margin: 0 0 20px; max-width: 680px; }
+.filters { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px 12px; padding: 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--deck); }
+.filters .wide { grid-column: span 2; }
+.filters label { display: grid; gap: 4px; font-size: 12px; color: var(--ink-3); font-weight: 600; letter-spacing: .02em; min-width: 0; }
+.filters input, .filters select { width: 100%; height: 38px; padding: 0 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--void); color: var(--ink); font: inherit; font-size: 14px; }
+.filters input::placeholder { color: var(--ink-3); }
+.filters input:focus, .filters select:focus { outline: 2px solid var(--now); outline-offset: 1px; }
+.bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin: 16px 2px 6px; }
+#count { color: var(--ink); font-weight: 600; }
+.bar .tools { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--ink-3); }
+.bar select { height: 32px; border-radius: 8px; border: 1px solid var(--line); background: var(--deck); color: var(--ink); font: inherit; font-size: 13px; padding: 0 8px; }
+.linkbtn { border: 0; padding: 0; background: none; color: var(--ink-2); font: inherit; text-decoration: underline; cursor: pointer; }
+.linkbtn:hover, .linkbtn:focus-visible { color: var(--now); }
+.results { list-style: none; margin: 0; padding: 0; }
+.mhead { margin: 22px 2px 6px; font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); }
+.row { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 14px; padding: 12px 2px; border-top: 1px solid var(--line); }
+.when b { display: block; color: var(--ink); font-weight: 650; font-size: 14px; white-space: nowrap; }
+.when span { font-size: 13px; color: var(--ink-3); }
+.title { color: var(--ink); font-weight: 650; font-size: 15px; text-decoration: none; }
+.title:hover, .title:focus-visible { text-decoration: underline; color: var(--now); }
+.chip { display: inline-block; margin-left: 6px; padding: 0 7px; border-radius: 999px; font-size: 11px; font-weight: 650; line-height: 18px; vertical-align: 2px; background: var(--deck-2); color: var(--ink-2); }
+.chip.crit { background: rgba(230,103,103,.18); color: #f29a9a; }
+.chip.soon { background: rgba(var(--now-rgb),.14); color: var(--now); }
+.place, .lineup, .meta { margin-top: 3px; font-size: 13.5px; }
+.pick { border: 0; padding: 0; background: none; color: var(--ink-2); font: inherit; cursor: pointer; text-align: left; }
+.pick:hover, .pick:focus-visible { color: var(--now); text-decoration: underline; }
+.lineup .pick { color: var(--ink); }
+.lineup .pick.on, .place .pick.on { color: var(--now); }
+.meta .pick.lab { color: #9fc4f5; font-weight: 600; }
+.meta { color: var(--ink-3); display: flex; flex-wrap: wrap; gap: 4px 12px; }
+.meta a { color: var(--ink-2); }
+.g { display: inline-flex; align-items: center; gap: 6px; }
+.g::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--c); }
+.more { display: block; margin: 18px auto 0; height: 38px; padding: 0 18px; border-radius: 8px; border: 1px solid var(--line); background: var(--deck-2); color: var(--ink); font: inherit; font-weight: 600; cursor: pointer; }
+.empty { padding: 24px 2px; color: var(--ink-2); }
+.downloads { margin-top: 34px; padding-top: 16px; border-top: 1px solid var(--line); font-size: 13.5px; color: var(--ink-3); }
+.downloads a { color: var(--ink-2); }
+footer { border-top: 1px solid var(--line); padding: 18px 20px 28px; text-align: center; font-size: 14px; color: var(--ink-3); }
+footer a { color: var(--ink-2); }
+/* Wider screens: the extra filters sit in the grid with the search. */
+.more-filters { display: contents; }
+.ftoggle { display: none; }
+@media (max-width: 760px) {
+  .top { padding: 12px max(16px, env(safe-area-inset-right)) 12px max(16px, env(safe-area-inset-left)); }
+  main { padding: 20px max(14px, env(safe-area-inset-right)) 40px max(14px, env(safe-area-inset-left)); }
+  .lede { font-size: 14px; }
+  /* Phones: the search, and a Filters button that opens the rest. */
+  .filters { grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 10px; padding: 12px; }
+  .filters label:first-child { grid-column: 1; }
+  .ftoggle { display: inline-flex; align-items: center; gap: 6px; height: 44px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--line); background: var(--deck-2); color: var(--ink); font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; }
+  .ftoggle[aria-expanded="true"] { border-color: var(--now); }
+  .ftoggle b { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 10px; background: var(--now); color: var(--now-ink); font-size: 12px; }
+  .more-filters { display: none; grid-column: 1 / -1; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 12px; }
+  .more-filters.open { display: grid; }
+  /* 16px stops iOS zooming in on focus. */
+  .filters input, .filters select { height: 44px; font-size: 16px; border-radius: 10px; }
+  .bar select { height: 40px; font-size: 16px; }
+  .bar .tools { font-size: 14px; }
+  .row { grid-template-columns: 88px minmax(0, 1fr); gap: 10px; padding: 14px 2px; }
+  .when b { font-size: 13.5px; }
+  .pick, .linkbtn { padding: 3px 0; }
+  .more { height: 46px; width: 100%; font-size: 15px; }
+  footer { padding: 18px 16px calc(28px + env(safe-area-inset-bottom)); line-height: 2.2; }
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M12 2.5a9.5 9.5 0 0 1 0 19z" fill="currentColor"/><circle cx="12" cy="12" r="2.2" style="fill:var(--void)"/></svg><span>Rave Monitor</span></a>
+  <a class="back" href="/">Back to the map</a>
+</header>
+<main>
+  <h1>The archive</h1>
+  <p class="lede">Every listing Rave Monitor has shown, kept after the night is over and merged across platforms. Search by artist, record label, venue, city or month. <span id="stats"></span></p>
+  <form class="filters" id="filters" role="search" aria-label="Search the archive">
+    <label class="wide">Search<input id="f-q" type="search" enterkeyhint="search" autocomplete="off" placeholder="Event, artist or venue"></label>
+    <button type="button" class="ftoggle" id="ftoggle" aria-expanded="false" aria-controls="more-filters">Filters</button>
+    <div class="more-filters" id="more-filters">
+    <label>Artist<input id="f-artist" type="search" list="artists" autocomplete="off" placeholder="Any artist"></label>
+    <label>Record label<input id="f-label" type="search" list="labels" autocomplete="off" placeholder="Any label"></label>
+    <label>Venue<input id="f-venue" type="search" list="venues" autocomplete="off" placeholder="Any venue"></label>
+    <label>City<select id="f-city"><option value="">All cities</option></select></label>
+    <label>Month<select id="f-month"><option value="">All months</option><option value="past">Past nights</option><option value="upcoming">Coming up</option></select></label>
+    <label>Genre<select id="f-genre"><option value="">All genres</option></select></label>
+    </div>
+    <datalist id="artists"></datalist><datalist id="venues"></datalist><datalist id="labels"></datalist>
+  </form>
+  <div class="bar">
+    <span id="count" aria-live="polite">Loading the archive…</span>
+    <span class="tools"><button type="button" class="linkbtn" id="clear" hidden>Clear search</button><label>Sort <select id="f-sort"><option value="new">Newest first</option><option value="old">Oldest first</option></select></label></span>
+  </div>
+  <ol class="results" id="results"></ol>
+  <button type="button" class="more" id="more" hidden>Show more</button>
+  <p class="downloads">Download all of it: a <a href="archive.sqlite">SQLite database</a> or a <a href="events.csv">spreadsheet (CSV)</a>, or browse the <a href="https://github.com/jeffmankini/Rave-Monitor/tree/archive" target="_blank" rel="noopener">monthly files on GitHub</a>. Each listing links back to where it was listed.</p>
+</main>
+<footer><a href="/updates/">What's new</a> · <a href="/archive/">Archive</a> · <a href="/scene/">The scene</a> · <a href="/contact/">Contact</a> · <a href="/privacy-policy/">Privacy</a> · <a href="/cookie-policy/">Cookies</a> · <a href="/terms-of-service/">Terms</a> · <a href="/disclaimer/">Disclaimer</a> · <a href="/accessibility/">Accessibility</a> · <a href="#" data-act="privacy-settings">Privacy Settings</a></footer>
+<script>
+(function () {
+  'use strict';
+  // Same genre colours as the map.
+  var GENRES = { techno: ['Techno', '#3987e5'], house: ['House', '#d95926'], dnb: ['Drum & bass', '#199e70'], afro: ['Afro & amapiano', '#c98500'],
+    disco: ['Disco & edits', '#d55181'], garage: ['Garage & breaks', '#008300'], trance: ['Trance & psy', '#9085e9'], bass: ['Bass & dubstep', '#e66767'],
+    electronic: ['Dance/electronic', '#22b8cf'], misc: ['Misc', '#8b8fa8'] };
+  var PAGE = 100, LINEUP = 10;
+  var $ = function (s) { return document.querySelector(s); };
+  var norm = function (s) { return String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/\s+/g, ' ').trim(); };
+  // Matching is by word start, so "ben" finds Ben Klock and Benny Rodrigues but not Treibende Kraft.
+  var words = function (s) { return ' ' + norm(s).replace(/[^\p{L}\p{N}]+/gu, ' ').trim() + ' '; };
+  var has = function (hay, q) { return hay.indexOf(' ' + q) >= 0; };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var fmts = {};
+  function fmt(tz, o) {
+    var k = tz + JSON.stringify(o);
+    if (!fmts[k]) { try { fmts[k] = new Intl.DateTimeFormat(undefined, Object.assign({ timeZone: tz }, o)); } catch (e) { fmts[k] = new Intl.DateTimeFormat(undefined, o); } }
+    return fmts[k];
+  }
+  var nf = new Intl.NumberFormat();
+  var all = [], cities = {}, monthsIdx = [], matches = [], shown = 0, expanded = {};
+  var F = { q: $('#f-q'), artist: $('#f-artist'), label: $('#f-label'), venue: $('#f-venue'), city: $('#f-city'), month: $('#f-month'), genre: $('#f-genre'), sort: $('#f-sort') };
+
+  // Row: [id, title, start, tz, cityId, venue, lineup, genres, tags, [[source, url]], status, type, labels, promoters]
+  function prep(r, month) {
+    var o = { id: r[0], title: r[1] || '', start: Date.parse(r[2]), tz: r[3] || 'UTC', city: r[4] || '', venue: r[5] || '', lineup: r[6] || [], genres: (r[7] || []).map(function (g) { return g === 'other' ? 'misc' : g; }),
+      tags: r[8] || [], sources: r[9] || [], status: r[10] || '', type: r[11] || '', labels: r[12] || [], promoters: r[13] || [], month: month };
+    o.cityName = (cities[o.city] || [o.city])[0] || '';
+    o.nLineup = o.lineup.map(words); o.nVenue = words(o.venue);
+    // A label search also finds nights that name the label only in their title ('Hessle Audio presents …').
+    o.nLabels = o.labels.concat(o.promoters).map(words); o.nTitle = words(o.title);
+    o.hay = words([o.title, o.venue, o.cityName].concat(o.lineup).join(' '));
+    return o;
+  }
+  function monthName(id) { var p = id.split('-'); return fmt('UTC', { month: 'long', year: 'numeric' }).format(Date.UTC(+p[0], +p[1] - 1, 15)); }
+
+  function getJson(url) { return fetch(url, { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }); }
+  function load() {
+    getJson('data/index.json').then(function (idx) {
+      cities = idx.cities || {};
+      monthsIdx = (idx.months || []).slice().sort(function (a, b) { return b.id < a.id ? -1 : 1; });
+      monthsIdx.forEach(function (m) { F.month.insertAdjacentHTML('beforeend', '<option value="' + esc(m.id) + '">' + esc(monthName(m.id)) + ' (' + nf.format(m.n) + ')</option>'); });
+      var done = 0;
+      return Promise.all(monthsIdx.map(function (m) {
+        return getJson('data/' + m.id + '.json').then(function (rows) {
+          rows.forEach(function (r) { all.push(prep(r, m.id)); });
+          done++; if (done < monthsIdx.length) $('#count').textContent = 'Loading the archive… ' + done + ' of ' + monthsIdx.length + ' months';
+        });
+      }));
+    }).then(function () {
+      pickers(); readUrl(); apply(true);
+    }).catch(function () {
+      $('#count').textContent = 'The archive couldn’t be loaded just now.';
+    });
+  }
+
+  function pickers() {
+    var cc = {}, ac = {}, vc = {}, gc = {}, lc = {};
+    all.forEach(function (o) {
+      cc[o.city] = (cc[o.city] || 0) + 1;
+      o.labels.concat(o.promoters).forEach(function (l) { lc[l] = (lc[l] || 0) + 1; });
+      if (o.venue) vc[o.venue] = (vc[o.venue] || 0) + 1;
+      o.lineup.forEach(function (a) { ac[a] = (ac[a] || 0) + 1; });
+      (o.genres.length ? o.genres : ['misc']).forEach(function (g) { gc[g] = (gc[g] || 0) + 1; });
+    });
+    Object.keys(cc).sort(function (a, b) { return ((cities[a] || [a])[0]).localeCompare((cities[b] || [b])[0]); }).forEach(function (id) {
+      F.city.insertAdjacentHTML('beforeend', '<option value="' + esc(id) + '">' + esc((cities[id] || [id])[0]) + ' (' + nf.format(cc[id]) + ')</option>');
+    });
+    Object.keys(gc).filter(function (g) { return GENRES[g]; }).sort(function (a, b) { return gc[b] - gc[a]; }).forEach(function (g) {
+      F.genre.insertAdjacentHTML('beforeend', '<option value="' + g + '">' + esc(GENRES[g][0]) + ' (' + nf.format(gc[g]) + ')</option>');
+    });
+    var top = function (obj, n) { return Object.keys(obj).sort(function (a, b) { return obj[b] - obj[a] || a.localeCompare(b); }).slice(0, n); };
+    $('#artists').innerHTML = top(ac, 3000).map(function (a) { return '<option value="' + esc(a) + '">'; }).join('');
+    $('#venues').innerHTML = top(vc, 2000).map(function (v) { return '<option value="' + esc(v) + '">'; }).join('');
+    $('#labels').innerHTML = top(lc, 1000).map(function (l) { return '<option value="' + esc(l) + '">'; }).join('');
+    $('#stats').textContent = nf.format(all.length) + ' listings, ' + nf.format(Object.keys(ac).length) + ' artists, ' + nf.format(Object.keys(vc).length) + ' venues and ' + nf.format(Object.keys(cc).length) + ' cities so far.';
+  }
+
+  function apply(first) {
+    var q = words(F.q.value).trim().split(' ').filter(Boolean), ar = words(F.artist.value).trim(), ve = words(F.venue.value).trim(), la = words(F.label.value).trim();
+    var ci = F.city.value, mo = F.month.value, ge = F.genre.value, now = Date.now();
+    matches = all.filter(function (o) {
+      if (ci && o.city !== ci) return false;
+      if (mo === 'past' ? o.start >= now : mo === 'upcoming' ? o.start < now : mo && o.month !== mo) return false;
+      if (ge && (o.genres.length ? o.genres : ['misc']).indexOf(ge) < 0) return false;
+      if (ve && !has(o.nVenue, ve)) return false;
+      if (ar && !o.nLineup.some(function (a) { return has(a, ar); })) return false;
+      if (la && !has(o.nTitle, la) && !o.nLabels.some(function (l) { return has(l, la); })) return false;
+      for (var i = 0; i < q.length; i++) if (!has(o.hay, q[i])) return false;
+      return true;
+    });
+    var dir = F.sort.value === 'old' ? 1 : -1;
+    matches.sort(function (a, b) { return (a.start - b.start) * dir; });
+    var any = F.q.value || F.artist.value || F.label.value || F.venue.value || ci || mo || ge;
+    $('#count').textContent = (any ? nf.format(matches.length) + ' of ' + nf.format(all.length) : nf.format(all.length)) + ' listings';
+    $('#clear').hidden = !any;
+    filterCount();
+    shown = 0; $('#results').innerHTML = ''; render();
+    writeUrl();
+    if (!first) report();
+  }
+
+  function render() {
+    var out = '', prevMonth = shown ? matches[shown - 1].month : null;
+    var ar = words(F.artist.value).trim(), ve = words(F.venue.value).trim();
+    matches.slice(shown, shown + PAGE).forEach(function (o) {
+      if (o.month !== prevMonth) { out += '<li class="mhead">' + esc(monthName(o.month)) + '</li>'; prevMonth = o.month; }
+      out += row(o, ar, ve);
+    });
+    if (!matches.length) out = '<li class="empty">No listings match. Try fewer filters, or a different spelling.</li>';
+    $('#results').insertAdjacentHTML('beforeend', out);
+    shown = Math.min(matches.length, shown + PAGE);
+    $('#more').hidden = shown >= matches.length;
+    $('#more').textContent = 'Show more (' + nf.format(matches.length - shown) + ' left)';
+  }
+
+  function row(o, ar, ve) {
+    var now = Date.now(), url = (o.sources[0] || [])[1];
+    var chip = o.status === 'cancelled' ? '<span class="chip crit">Cancelled</span>' : o.status === 'postponed' ? '<span class="chip crit">Postponed</span>'
+      : o.start > now ? '<span class="chip soon">Coming up</span>' : o.status === 'soldout' ? '<span class="chip">Sold out</span>' : '';
+    var names = expanded[o.id] ? o.lineup : o.lineup.slice(0, LINEUP);
+    var lineup = names.map(function (a, i) { return '<button type="button" class="pick' + (ar && has(o.nLineup[i], ar) ? ' on' : '') + '" data-f="artist" data-v="' + esc(a) + '">' + esc(a) + '</button>'; }).join(', ') +
+      (o.lineup.length > names.length ? ', <button type="button" class="linkbtn" data-expand="' + esc(o.id) + '">+' + (o.lineup.length - names.length) + ' more</button>' : '');
+    var g = (o.genres.length ? o.genres : ['misc']).filter(function (x) { return GENRES[x]; })[0] || 'misc';
+    var genreText = o.tags.length ? o.tags.slice(0, 2).join(', ') : GENRES[g][0];
+    var listed = o.sources.map(function (s) { return s[1] ? '<a href="' + esc(s[1]) + '" target="_blank" rel="noopener nofollow">' + esc(s[0]) + '</a>' : esc(s[0]); }).join(', ');
+    return '<li class="row"><div class="when"><b>' + esc(fmt(o.tz, { weekday: 'short', day: 'numeric', month: 'short' }).format(o.start)) + '</b><span>' +
+      esc(fmt(o.tz, { hour: 'numeric', minute: '2-digit' }).format(o.start)) + '</span></div><div>' +
+      (url ? '<a class="title" href="' + esc(url) + '" target="_blank" rel="noopener nofollow">' + esc(o.title) + '</a>' : '<span class="title">' + esc(o.title) + '</span>') + chip +
+      '<div class="place">' + (o.venue ? '<button type="button" class="pick' + (ve && has(o.nVenue, ve) ? ' on' : '') + '" data-f="venue" data-v="' + esc(o.venue) + '">' + esc(o.venue) + '</button>, ' : '') +
+      '<button type="button" class="pick" data-f="city" data-v="' + esc(o.city) + '">' + esc(o.cityName) + '</button></div>' +
+      (lineup ? '<div class="lineup">' + lineup + '</div>' : '') +
+      '<div class="meta"><span class="g" style="--c:' + GENRES[g][1] + '">' + esc(genreText) + '</span>' +
+      o.labels.map(function (l) { return '<button type="button" class="pick lab" data-f="label" data-v="' + esc(l) + '">' + esc(l) + '</button>'; }).join('') +
+      (o.promoters.length ? '<span>Presented by ' + o.promoters.filter(function (p) { return o.labels.indexOf(p) < 0; }).map(function (p) { return '<button type="button" class="pick" data-f="label" data-v="' + esc(p) + '">' + esc(p) + '</button>'; }).join(', ') + '</span>' : '') +
+      (listed ? '<span>Listed on ' + listed + '</span>' : '') + '</div></div></li>';
+  }
+
+  // Shareable searches: the filters live in the address (?artist=…&city=…&month=…).
+  var KEYS = ['q', 'artist', 'label', 'venue', 'city', 'month', 'genre', 'sort'];
+  function readUrl() {
+    var p = new URLSearchParams(location.search);
+    KEYS.forEach(function (k) { var v = p.get(k); if (v != null) F[k].value = v; });
+  }
+  function writeUrl() {
+    var p = new URLSearchParams();
+    KEYS.forEach(function (k) { var v = F[k].value; if (v && !(k === 'sort' && v === 'new')) p.set(k, v); });
+    var qs = p.toString();
+    history.replaceState(null, '', location.pathname + (qs ? '?' + qs : ''));
+  }
+  // Analytics (only when the site's tag is present): which filters were used, never the free text.
+  var reportTimer = 0;
+  function report() {
+    clearTimeout(reportTimer);
+    reportTimer = setTimeout(function () {
+      if (typeof window.gtag !== 'function' || !window.RM_GA) return;
+      window.gtag('event', 'archive_search', { artist: F.artist.value.slice(0, 100), label: F.label.value.slice(0, 100), venue: F.venue.value.slice(0, 100), city: F.city.value ? (cities[F.city.value] || [F.city.value])[0] : '',
+        month: F.month.value, genre: F.genre.value, has_keyword: !!F.q.value, results: matches.length });
+    }, 2000);
+  }
+
+  // Phones: the Filters button opens the extra filters and counts the ones in use.
+  function filterCount() {
+    var n = ['artist', 'label', 'venue', 'city', 'month', 'genre'].filter(function (k) { return F[k].value; }).length;
+    $('#ftoggle').innerHTML = 'Filters' + (n ? ' <b>' + n + '</b>' : '');
+    return n;
+  }
+  $('#ftoggle').addEventListener('click', function () {
+    var open = !$('#more-filters').classList.contains('open');
+    $('#more-filters').classList.toggle('open', open);
+    this.setAttribute('aria-expanded', String(open));
+  });
+
+  var timer = 0;
+  function soon() { clearTimeout(timer); timer = setTimeout(apply, 140); }
+  ['q', 'artist', 'label', 'venue'].forEach(function (k) { F[k].addEventListener('input', soon); });
+  ['city', 'month', 'genre', 'sort'].forEach(function (k) { F[k].addEventListener('change', function () { apply(); }); });
+  $('#filters').addEventListener('submit', function (e) { e.preventDefault(); apply(); });
+  $('#more').addEventListener('click', render);
+  $('#clear').addEventListener('click', function () { KEYS.forEach(function (k) { F[k].value = k === 'sort' ? F.sort.value : ''; }); apply(); });
+  $('#results').addEventListener('click', function (e) {
+    var ex = e.target.closest('[data-expand]');
+    if (ex) { expanded[ex.dataset.expand] = true; var li = ex.closest('.row'), o = all.filter(function (x) { return x.id === ex.dataset.expand; })[0]; if (li && o) li.outerHTML = row(o, words(F.artist.value).trim(), words(F.venue.value).trim()); return; }
+    var b = e.target.closest('.pick');
+    if (!b) return;
+    F[b.dataset.f].value = b.dataset.v;
+    apply();
+    window.scrollTo({ top: $('#filters').getBoundingClientRect().top + window.scrollY - 12, behavior: 'smooth' });
+  });
+  // Privacy Settings opens the consent banner (site/consent.html).
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('[data-act="privacy-settings"]');
+    if (!a) return;
+    e.preventDefault();
+    if (window.rmConsent) window.rmConsent.open();
+  });
+  load();
+})();
+</script>
+</body>
+</html>

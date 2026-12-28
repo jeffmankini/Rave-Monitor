@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>
+// Google Analytics 4 with Consent Mode, added at build time when config/site.json has a Measurement ID.
+// These are the defaults until the consent tool answers: no ad features anywhere, and analytics
+// cookies off in the EEA, the UK and Switzerland. The consent tool updates them with the visitor's choice.
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('consent', 'default', { ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied', analytics_storage: 'denied', wait_for_update: 500, region: ['AT','BE','BG','HR','CY','CZ','DK','EE','FI','FR','DE','GR','HU','IE','IT','LV','LT','LU','MT','NL','PL','PT','RO','SK','SI','ES','SE','IS','LI','NO','GB','CH'] });
+gtag('consent', 'default', { ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied', analytics_storage: 'granted', wait_for_update: 500 });
+gtag('set', 'ads_data_redaction', true);
+</script>
+<style>
+.rmc { position: fixed; z-index: 2147483000; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); max-width: 520px; margin: 0 auto; padding: 14px 16px; border: 1px solid var(--line, #1f2547); border-radius: 12px; background: var(--deck, #0c0f22); color: var(--ink-2, #a9abcb); font: 14px/1.5 "Archivo", "Helvetica Neue", Arial, sans-serif; box-shadow: 0 10px 40px rgba(0,0,0,.5); }
+.rmc[hidden] { display: none; }
+.rmc p { margin: 0 0 12px; }
+.rmc a { color: var(--ink, #eceaf6); }
+.rmc-b { display: flex; flex-wrap: wrap; gap: 8px; }
+.rmc button { flex: 1 1 auto; min-height: 40px; padding: 8px 14px; border-radius: 8px; border: 1px solid var(--line, #1f2547); background: transparent; color: var(--ink, #eceaf6); font: inherit; font-weight: 650; cursor: pointer; }
+.rmc button.rmc-y { background: var(--now, #f6ecd8); border-color: var(--now, #f6ecd8); color: var(--now-ink, #15131f); }
+.rmc button[aria-pressed="true"]::after { content: " ✓"; }
+.rmc button:focus-visible { outline: 2px solid var(--now, #f6ecd8); outline-offset: 2px; }
+</style>
+<script>
+(function () {
+  var KEY = 'rm_consent';
+  function get() { try { return localStorage.getItem(KEY); } catch (e) { return null; } }
+  function apply(v) { if (typeof gtag === 'function') gtag('consent', 'update', { analytics_storage: v }); }
+  function clearGa() {
+    document.cookie.split(';').forEach(function (c) {
+      var n = c.split('=')[0].trim();
+      if (n.indexOf('_ga') !== 0) return;
+      ['', '; domain=' + location.hostname, '; domain=.' + location.hostname.replace(/^www\./, '')].forEach(function (d) {
+        document.cookie = n + '=; Max-Age=0; path=/' + d;
+      });
+    });
+  }
+  var saved = get();
+  var gpc = !!navigator.globalPrivacyControl;
+  if (saved === 'granted' || saved === 'denied') apply(saved);
+  else if (gpc) apply(saved = 'denied');
+  var box;
+  function choose(v) {
+    try { localStorage.setItem(KEY, v); } catch (e) { /* private browsing: this visit only */ }
+    saved = v; apply(v);
+    if (v === 'denied') clearGa();
+    if (box) box.hidden = true;
+  }
+  function build() {
+    box = document.createElement('div');
+    box.className = 'rmc';
+    box.setAttribute('role', 'region');
+    box.setAttribute('aria-label', 'Privacy choices');
+    box.hidden = true;
+    box.innerHTML = '<p>Rave Monitor uses Google Analytics to count visits and see which features get used. No ads, and nothing is sold about you. Is that OK? <a href="/cookie-policy/">Cookie Policy</a></p>' +
+      '<div class="rmc-b"><button type="button" class="rmc-y" data-v="granted">Allow analytics</button><button type="button" data-v="denied">No thanks</button></div>';
+    box.addEventListener('click', function (e) {
+      var b = e.target.closest && e.target.closest('button[data-v]');
+      if (b) choose(b.getAttribute('data-v'));
+    });
+    document.body.appendChild(box);
+  }
+  function open() {
+    if (!box) build();
+    var bs = box.querySelectorAll('button[data-v]');
+    for (var i = 0; i < bs.length; i++) bs[i].setAttribute('aria-pressed', String(bs[i].getAttribute('data-v') === saved));
+    box.hidden = false;
+    bs[0].focus();
+  }
+  window.rmConsent = { open: open, get: function () { return saved; } };
+  function start() {
+    build();
+    if (saved !== 'granted' && saved !== 'denied') box.hidden = false;
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+})();
+</script>
+<script>
+gtag('js', new Date());
+gtag('config', 'G-0N5FDZ88K0');
+window.RM_GA = 'G-0N5FDZ88K0';
+</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-0N5FDZ88K0"></script>
+<style>
+:root { --grain: .35; }
+body::after { content: ""; position: fixed; inset: 0; z-index: 9000; pointer-events: none; background: url(/grain.png) 0 0 / 160px; opacity: var(--grain); }
+@media (prefers-contrast: more), print { body::after { display: none; } }
+</style>
+
+<title>Contact · Rave Monitor</title>
+<meta name="description" content="Contact Rave Monitor, the electronic music map and archive: questions, listing fixes and removals, cities and sources to add, press.">
+<link rel="canonical" href="https://ravemonitor.com/contact/">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="theme-color" content="#070814">
+<style id="rm-themes">:root{--void:#070814;--deck:#0c0f22;--deck-2:#13183a;--land:#171c3a;--line:#1f2547;--ink:#eceaf6;--ink-2:#a9abcb;--ink-3:#7c7fa3;--now:#f6ecd8;--now-ink:#15131f;--tint:#a0aae6;--grip:#3a4170;--dashed:#4a4f7c;--void-rgb:7,8,20;--deck-rgb:12,15,34;--ink-rgb:236,234,246;--ink-2-rgb:169,171,203;--now-rgb:246,236,216;}:root[data-theme="ember"]{--void:#0e0907;--deck:#170f0b;--deck-2:#24170f;--land:#271a12;--line:#3b281c;--ink:#f6ede7;--ink-2:#cfb8ab;--ink-3:#a08577;--now:#fbeee2;--now-ink:#1c120c;--tint:#f0b393;--grip:#5e493c;--dashed:#6e574a;--void-rgb:14,9,7;--deck-rgb:23,15,11;--ink-rgb:246,237,231;--ink-2-rgb:207,184,171;--now-rgb:251,238,226;}:root[data-theme="acid"]{--void:#050b07;--deck:#0a130d;--deck-2:#122117;--land:#15251a;--line:#1f3527;--ink:#e8f5eb;--ink-2:#aac6b2;--ink-3:#7e9b87;--now:#eef8ea;--now-ink:#0c160f;--tint:#9fe8b6;--grip:#405949;--dashed:#4f6857;--void-rgb:5,11,7;--deck-rgb:10,19,13;--ink-rgb:232,245,235;--ink-2-rgb:170,198,178;--now-rgb:238,248,234;}:root[data-theme="ultraviolet"]{--void:#0b0614;--deck:#140b22;--deck-2:#201335;--land:#25163c;--line:#352350;--ink:#f3eafd;--ink-2:#c0aedb;--ink-3:#9582b2;--now:#f6edff;--now-ink:#1b0f2b;--tint:#c9a3f2;--grip:#574472;--dashed:#655381;--void-rgb:11,6,20;--deck-rgb:20,11,34;--ink-rgb:243,234,253;--ink-2-rgb:192,174,219;--now-rgb:246,237,255;}:root[data-theme="lagoon"]{--void:#031110;--deck:#071a19;--deck-2:#0d2826;--land:#102c2a;--line:#193e3b;--ink:#e3f5f2;--ink-2:#a3c8c2;--ink-3:#769a94;--now:#e8faf6;--now-ink:#04201d;--tint:#87dccf;--grip:#3a5e5a;--dashed:#486c68;--void-rgb:3,17,16;--deck-rgb:7,26,25;--ink-rgb:227,245,242;--ink-2-rgb:163,200,194;--now-rgb:232,250,246;}:root[data-theme="graphite"]{--void:#0a0a0b;--deck:#121214;--deck-2:#1c1c1f;--land:#1f1f22;--line:#2c2c31;--ink:#eeeef0;--ink-2:#b4b4ba;--ink-3:#88888f;--now:#ffffff;--now-ink:#111113;--tint:#c4c4cc;--grip:#4c4c52;--dashed:#5a5a60;--void-rgb:10,10,11;--deck-rgb:18,18,20;--ink-rgb:238,238,240;--ink-2-rgb:180,180,186;--now-rgb:255,255,255;}</style>
+<script>try{var d=document,t=localStorage.getItem('rm_theme'),T={"midnight":"#070814","ember":"#0e0907","acid":"#050b07","ultraviolet":"#0b0614","lagoon":"#031110","graphite":"#0a0a0b"},c='';if(t==='custom'){var x=JSON.parse(localStorage.getItem('rm_theme_custom')||'null');if(x&&/^(--[a-z0-9-]+:(#[0-9a-f]{6}|\d{1,3},\d{1,3},\d{1,3});)+$/.test(x.css||'')&&/^#[0-9a-f]{6}$/.test(x.void||'')){var s=d.createElement('style');s.id='rm-custom';s.textContent=':root[data-theme="custom"]{'+x.css+'}';d.head.appendChild(s);c=x.void}}else if(t&&Object.prototype.hasOwnProperty.call(T,t))c=T[t];if(c){d.documentElement.setAttribute('data-theme',t);var m=d.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',c)}}catch(e){}</script>
+<link rel="stylesheet" href="/fonts/fonts.css">
+<link rel="preconnect" href="https://challenges.cloudflare.com">
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+<style>
+:root { color-scheme: dark; --void: #070814; --deck: #0c0f22; --line: #1f2547; --ink: #eceaf6; --ink-2: #a9abcb; --ink-3: #7c7fa3; --now: #f6ecd8; --now-ink: #1a1408; --bad: #ff8f8f; --good: #8fe0a8; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--void); color: var(--ink-2); font: 16px/1.6 "Archivo", "Helvetica Neue", Arial, sans-serif; }
+a { color: var(--ink); }
+a:hover, a:focus-visible { color: var(--now); }
+.top { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 20px; border-bottom: 1px solid var(--line); }
+.brand { display: flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; }
+.brand svg { width: 22px; height: 22px; color: var(--now); }
+.brand span { font-family: "Unbounded", "Archivo", system-ui, sans-serif; font-weight: 800; font-size: 15px; letter-spacing: .04em; text-transform: uppercase; }
+.back { color: var(--ink-3); font-size: 14px; text-decoration: none; }
+main { max-width: 620px; margin: 0 auto; padding: 32px 20px 48px; }
+h1 { font-family: "Unbounded", "Archivo", system-ui, sans-serif; font-weight: 800; color: var(--ink); font-size: clamp(24px, 5vw, 34px); line-height: 1.15; margin: 0 0 10px; }
+.lede { margin: 0 0 22px; }
+form { display: grid; gap: 14px; padding: 18px; border: 1px solid var(--line); border-radius: 12px; background: var(--deck); }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+label { display: grid; gap: 5px; font-size: 13px; color: var(--ink-3); font-weight: 600; letter-spacing: .02em; min-width: 0; }
+label small { font-weight: 500; letter-spacing: 0; }
+/* 16px stops iOS zooming in when a field is focused. */
+input, select, textarea { width: 100%; padding: 9px 11px; border-radius: 10px; border: 1px solid var(--line); background: var(--void); color: var(--ink); font: inherit; font-size: 16px; }
+input, select { height: 46px; }
+textarea { min-height: 150px; resize: vertical; line-height: 1.5; }
+input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px solid var(--now); outline-offset: 1px; border-color: transparent; }
+input:user-invalid, textarea:user-invalid { border-color: var(--bad); }
+.hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.check { min-height: 65px; }
+.actions { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+button { height: 46px; padding: 0 22px; border: 0; border-radius: 21px; background: var(--now); color: var(--now-ink); font: inherit; font-weight: 700; font-size: 15px; cursor: pointer; }
+button[disabled] { opacity: .6; cursor: progress; }
+.status { margin: 0; font-size: 14px; }
+.status.bad { color: var(--bad); }
+.status.good { color: var(--good); }
+.fine { font-size: 13px; color: var(--ink-3); margin: 16px 0 0; }
+footer { border-top: 1px solid var(--line); padding: 18px 20px 28px; text-align: center; font-size: 14px; color: var(--ink-3); }
+footer a { color: var(--ink-2); }
+@media (max-width: 560px) {
+  .two { grid-template-columns: 1fr; } form { padding: 14px; }
+  main { padding: 24px max(16px, env(safe-area-inset-right)) 40px max(16px, env(safe-area-inset-left)); }
+  .actions button { flex: 1 1 100%; }
+  footer { line-height: 2.2; padding-bottom: calc(28px + env(safe-area-inset-bottom)); }
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M12 2.5a9.5 9.5 0 0 1 0 19z" fill="currentColor"/><circle cx="12" cy="12" r="2.2" style="fill:var(--void)"/></svg><span>Rave Monitor</span></a>
+  <a class="back" href="/">Back to the map</a>
+</header>
+<main>
+  <h1>Contact</h1>
+  <p class="lede">Questions, a listing to fix or take down, a city or source to add, press: send a note and we'll reply by email.</p>
+  <form id="contact" novalidate>
+    <div class="two">
+      <label><span>Name <small>(optional)</small></span><input name="name" type="text" autocomplete="name" maxlength="100"></label>
+      <label>Email<input name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" maxlength="200" required></label>
+    </div>
+    <label>Topic
+      <select name="topic">
+        <option>General</option>
+        <option value="Fix or remove a listing">Fix or remove a listing</option>
+        <option value="Suggest a city or source">Suggest a city or source</option>
+        <option value="Suggest a venue correction">Suggest a venue correction</option>
+        <option value="Add a venue">Add a venue</option>
+        <option value="Press or partnership">Press or partnership</option>
+      </select>
+    </label>
+    <label>Message<textarea name="message" minlength="10" maxlength="5000" required></textarea></label>
+    <label class="hp" aria-hidden="true">Website<input name="website" type="text" tabindex="-1" autocomplete="off"></label>
+    <div class="check cf-turnstile" data-sitekey="0x4AAAAAAG3zCsEkC4YP8J3H" data-theme="dark" data-size="flexible" data-callback="rmCheckDone" data-expired-callback="rmCheckReset" data-error-callback="rmCheckFailed"></div>
+    <div class="actions">
+      <button type="submit" id="send">Send</button>
+      <p class="status" id="status" role="status" aria-live="polite"></p>
+    </div>
+  </form>
+  <p class="fine">Your name and email are used only to reply to you. Messages reach our inbox through Cloudflare, and Cloudflare Turnstile checks that you're not a bot. More in the <a href="/privacy-policy/">privacy policy</a>. Or email <a href="mailto:hello@ravemonitor.com">hello@ravemonitor.com</a>.</p>
+</main>
+<footer><a href="/updates/">What's new</a> · <a href="/archive/">Archive</a> · <a href="/scene/">The scene</a> · <a href="/contact/">Contact</a> · <a href="/privacy-policy/">Privacy</a> · <a href="/cookie-policy/">Cookies</a> · <a href="/terms-of-service/">Terms</a> · <a href="/disclaimer/">Disclaimer</a> · <a href="/accessibility/">Accessibility</a> · <a href="#" data-act="privacy-settings">Privacy Settings</a></footer>
+<script>
+(function () {
+  var ENDPOINT = 'https://api.ravemonitor.com/contact';
+  var form = document.getElementById('contact'), status = document.getElementById('status'), send = document.getElementById('send');
+  var started = Date.now(), checked = false;
+  window.rmCheckDone = function () { checked = true; if (status.dataset.wait) say(''); };
+  window.rmCheckReset = function () { checked = false; };
+  window.rmCheckFailed = function () { checked = false; say('The anti-spam check didn\'t load. Reload the page, or email hello@ravemonitor.com.', 'bad'); };
+  function say(msg, kind) { status.textContent = msg; status.className = 'status' + (kind ? ' ' + kind : ''); delete status.dataset.wait; }
+
+  // Links can open the form ready to go: /contact/?topic=listing&about=Night%20name
+  var p = new URLSearchParams(location.search);
+  var topics = { listing: 'Fix or remove a listing', city: 'Suggest a city or source', press: 'Press or partnership', 'venue-correction': 'Suggest a venue correction', 'venue-add': 'Add a venue' };
+  if (topics[p.get('topic')]) form.topic.value = topics[p.get('topic')];
+  // Venue forms start with what helps most: what to fix, or the new venue's details.
+  var starts = { 'venue-correction': 'What should change (name, address, capacity, website, closed):\n', 'venue-add': 'Venue name:\nAddress:\nWebsite or calendar link:\nCapacity (roughly):\nWhat it books:\n' };
+  if (p.get('about')) form.message.value = 'About: ' + p.get('about').slice(0, 300) + '\n\n' + (starts[p.get('topic')] || '');
+
+  var ERRORS = {
+    invalid_email: 'That email address doesn\'t look right.',
+    too_short: 'Add a little more to your message.',
+    challenge: 'The anti-spam check didn\'t pass. Try it again.',
+    rate_limited: 'That\'s a lot of messages at once. Wait a minute and try again.',
+    send_failed: 'The message couldn\'t be sent just now. Try again, or email hello@ravemonitor.com.'
+  };
+  function track(result) {
+    try { if (typeof window.gtag === 'function' && window.RM_GA) window.gtag('event', 'contact_submit', { topic: form.topic.value, result: result }); } catch (err) { /* analytics is optional */ }
+  }
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    if (!form.email.value.trim() || !form.email.checkValidity()) { say(ERRORS.invalid_email, 'bad'); form.email.focus(); return; }
+    if (form.message.value.trim().length < 10) { say(ERRORS.too_short, 'bad'); form.message.focus(); return; }
+    var data = new URLSearchParams(new FormData(form));
+    if (!data.get('cf-turnstile-response')) { say('One moment: finish the anti-spam check above, then send.', 'bad'); status.dataset.wait = '1'; return; }
+    data.set('t', String(Date.now() - started));
+    data.set('page', location.origin + location.pathname);
+    send.disabled = true; say('Sending…');
+    fetch(ENDPOINT, { method: 'POST', body: data })
+      .then(function (r) { return r.json().catch(function () { return { ok: false, error: 'send_failed' }; }); })
+      .then(function (res) {
+        if (res && res.ok) {
+          say('Thanks, your message is on its way. We\'ll reply by email.', 'good');
+          form.reset(); track('sent');
+        } else {
+          say((ERRORS[res && res.error] || ERRORS.send_failed) + (res && res.detail ? ' (' + res.detail + ')' : ''), 'bad'); track((res && res.error) || 'error');
+        }
+      })
+      .catch(function () { say(ERRORS.send_failed, 'bad'); track('network'); })
+      .then(function () {
+        send.disabled = false; checked = false;
+        try { if (window.turnstile) window.turnstile.reset(); } catch (err) { /* widget not loaded */ }
+      });
+  });
+
+  // Privacy Settings opens the consent banner (site/consent.html).
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('[data-act="privacy-settings"]');
+    if (!a) return;
+    e.preventDefault();
+    if (window.rmConsent) window.rmConsent.open();
+  });
+})();
+</script>
+</body>
+</html>
