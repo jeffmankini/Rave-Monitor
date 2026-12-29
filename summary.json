@@ -1,16 +1,16 @@
 {
- "updatedAt": "2026-12-28",
- "events": 3431,
+ "updatedAt": "2026-12-29",
+ "events": 3432,
  "firstEvent": "2026-11-05T00:30:00.000Z",
- "lastEvent": "2027-01-28T19:00:00.000Z",
+ "lastEvent": "2027-01-28T23:00:00.000Z",
  "months": {
   "2026-11": 1560,
   "2026-12": 1256,
-  "2027-01": 615
+  "2027-01": 616
  },
  "cities": {
   "london": 484,
-  "manchester": 272,
+  "manchester": 273,
   "losangeles": 207,
   "newyork": 197,
   "glasgow": 183,
@@ -56,7 +56,7 @@
   "zurich": 1
  },
  "genres": {
-  "electronic": 1487,
+  "electronic": 1488,
   "house": 1188,
   "techno": 624,
   "garage": 351,
@@ -70,7 +70,7 @@
  "sources": {
   "Ticketmaster": 1191,
   "Resident Advisor": 1156,
-  "Skiddle": 1013,
+  "Skiddle": 1014,
   "Venue website": 281,
   "Posh": 117,
   "Luma": 40,
